@@ -779,11 +779,7 @@ export function mergeEntry({ local, localTombstoneAt }, remote) {
 
   // Exact tie on a live row: keep whatever is here. Deterministic, and the two
   // versions are the same age anyway.
-  return {
-    entry: local ?? remote.entry,
-    tombstone: local ? null : null,
-    needsPush: false,
-  }
+  return { entry: local ?? remote.entry, tombstone: null, needsPush: false }
 }
 
 /**
@@ -1203,9 +1199,17 @@ if (!isSupabaseConfigured()) {
 Run: `npm run build`
 Expected: `✓ built in …`
 
-- [ ] **Step 8: Probe RLS (manual — this is the test that matters)**
+- [ ] **Step 8: Expose the client for the RLS probe**
 
-With `npm run dev` running and signed in (after Task 6, come back and do this), open the browser console and run:
+The probe itself needs a signed-in session, which does not exist until Task 6, so it runs in
+**Task 11 Step 2**. All this task does is make it possible — add to the bottom of
+`src/lib/supabase.js`:
+
+```js
+if (import.meta.env.DEV && supabase) window.__supabase = supabase
+```
+
+For reference, this is the probe Task 11 will run in the browser console:
 
 ```js
 const { data: { user } } = await window.__supabase.auth.getUser()
@@ -1218,9 +1222,6 @@ console.log(error)
 ```
 
 Expected: an error mentioning `row-level security policy`. If the insert **succeeds**, the `with check` clause is missing — fix the policy before going further.
-
-To make this possible, temporarily add to `src/lib/supabase.js`:
-`if (import.meta.env.DEV && supabase) window.__supabase = supabase`
 
 - [ ] **Step 9: Commit**
 
@@ -1380,7 +1381,9 @@ git commit -m "feat(auth): session context with OAuth and magic link"
 
 **Interfaces:**
 - Consumes: `loadLibrary`, `saveLibrary`, `loadOutbox`, `saveOutbox`, `clearAllLocal` from `../lib/storage.js`; `createOutbox` from `../lib/sync/outbox.js`; `mergeLibrary` from `../lib/sync/merge.js`; `useAuth` from `./AuthContext.jsx`.
-- Produces: the existing context value plus `library` (the raw v2 object), `outbox`, `applyRemoteRows(rows) → string[]` (returns ids needing push), `setCursor(cursor)`, `setUserId(userId)`, `resetLocal()`, `replaceAll(library)`.
+- Produces: the existing context value plus `library` (the raw v2 object), `outbox`, `pendingCount`, `applyRemoteRows(rows, cursor) → string[]` (returns the ids the merge decided need pushing), `setCursor(cursor)`, `setUserId(userId)`, `resetLocal()`, `replaceAll(library)`.
+
+**Ordering hazard:** every `useCallback` this task adds must be declared *before* any `useEffect` that names it in a dependency array. Dependency arrays are evaluated during render, so a callback declared below its consumer throws a temporal-dead-zone `ReferenceError` on first paint. Declare in this order: refs → state → outbox → callbacks → effects.
 
 - [ ] **Step 1: Make REMOVE write a tombstone**
 

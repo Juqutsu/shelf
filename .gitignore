@@ -9,3 +9,6 @@ npm-debug.log*
 # Supabase credentials — never commit
 .env
 .env.local
+
+# subagent-driven-development scratch
+.superpowers/
