@@ -1,0 +1,11 @@
+node_modules
+dist
+dist-ssr
+*.local
+.playwright-mcp
+.DS_Store
+npm-debug.log*
+
+# Supabase credentials — never commit
+.env
+.env.local

@@ -1,0 +1,351 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===========================================================================
+   Tankōbon — theme tokens
+
+   The app is a shelf of printed volumes. Light mode ("Newsprint") is uncoated
+   off-white stock; dark mode ("Ink") is the same page after lights-out, where
+   the two Riso inks are the only things still bright. Values are "R G B"
+   triplets so Tailwind's /opacity modifiers work through the token classes.
+   =========================================================================== */
+@layer base {
+  :root {
+    /* Newsprint */
+    --paper: 236 231 221; /* #ECE7DD uncoated stock */
+    --paper-2: 246 243 237; /* #F6F3ED raised — cards, menus */
+    --paper-3: 223 217 205; /* #DFD9CD recessed — wells, tracks */
+    --ink: 20 18 16; /* #141210 warm black */
+    --ink-muted: 122 113 100;
+    --rule: 20 18 16; /* hairlines + tints, always via /alpha */
+    --riso: 230 0 106; /* #E6006A fluorescent pink, print-accurate */
+    --riso-deep: 186 0 86;
+    --riso-ink: 255 255 255; /* type printed on a riso field */
+    --blue: 26 58 199; /* #1A3AC7 federal blue */
+    --blue-deep: 16 40 152;
+    --cast: 74 62 44; /* contact shadow — warm, never neutral grey */
+    --tone: 0.16; /* screentone dot strength */
+    --grain: 0.055; /* paper grain strength */
+
+    /* Status inks. Exposed as variables (rather than read from JS) so a card can
+       print its status without knowing which theme it is in. */
+    --st-CURRENT: #e6006a;
+    --st-PLANNING: #1a3ac7;
+    --st-COMPLETED: #00a95c;
+    --st-PAUSED: #ff6c2f;
+    --st-DROPPED: #8c8279;
+    color-scheme: light;
+  }
+
+  .dark {
+    /* Ink */
+    --paper: 14 13 12; /* #0E0D0C warm black, not blue-black */
+    --paper-2: 25 23 21; /* #191715 */
+    --paper-3: 35 32 29; /* #23201D */
+    --ink: 238 233 223;
+    --ink-muted: 149 140 127;
+    --rule: 238 233 223;
+    --riso: 255 62 145; /* #FF3E91 — lifts on black */
+    --riso-deep: 226 30 118;
+    --riso-ink: 20 18 16; /* dark type on the bright pink field */
+    --blue: 106 130 255; /* #6A82FF */
+    --blue-deep: 74 98 226;
+    --cast: 0 0 0;
+    --tone: 0.1;
+    --grain: 0.045;
+
+    /* Same five inks, lifted so they hold up against the black page. */
+    --st-CURRENT: #ff3e91;
+    --st-PLANNING: #6a82ff;
+    --st-COMPLETED: #2fd08a;
+    --st-PAUSED: #ff8f5e;
+    --st-DROPPED: #a79c90;
+    color-scheme: dark;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    /* Set from the variables directly — the base layer must never depend on a
+       generated token class (that ordering bites during PostCSS processing). */
+    background-color: rgb(var(--paper));
+    color: rgb(var(--ink));
+    font-family: Archivo, system-ui, sans-serif;
+    font-stretch: 100%;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Paper grain. One fixed layer over the whole page so scrolling doesn't drag
+     the texture around — printed stock doesn't move under the ink. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: var(--grain);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Headings live at the wide end of the width axis. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-stretch: 118%;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  /* Numbers are set in Space Mono everywhere — a tracker is mostly numbers, and
+     giving them their own face makes progress scannable at a glance. */
+  .tabular {
+    font-family: 'Space Mono', ui-monospace, monospace;
+    font-feature-settings: 'tnum' 1;
+  }
+
+  ::selection {
+    background-color: rgb(var(--riso));
+    color: rgb(var(--riso-ink));
+  }
+
+  /* One focus treatment for the whole app: a hard riso rule, no soft glow. */
+  :focus-visible {
+    outline: 2px solid rgb(var(--riso));
+    outline-offset: 2px;
+    border-radius: 1px;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--rule) / 0.25) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 11px;
+    height: 11px;
+  }
+  *::-webkit-scrollbar-thumb {
+    background-color: rgb(var(--rule) / 0.2);
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(var(--rule) / 0.34);
+    background-clip: content-box;
+  }
+
+  /* Smooth the paper/ink handoff without animating everything on the page. */
+  body,
+  .plate,
+  .masthead {
+    transition:
+      background-color 0.3s ease,
+      border-color 0.3s ease,
+      color 0.3s ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.001ms !important;
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ===========================================================================
+   Utilities
+   =========================================================================== */
+@layer utilities {
+  /* Width as hierarchy. Archivo's wdth axis runs 62–125. */
+  .fs-narrow {
+    font-stretch: 78%;
+  }
+  .fs-normal {
+    font-stretch: 100%;
+  }
+  .fs-wide {
+    font-stretch: 112%;
+  }
+  .fs-xwide {
+    font-stretch: 125%;
+  }
+
+  /* Screentone: the halftone dot grid manga is printed with. Used as texture on
+     empty states, section markers and the masthead — never behind body copy. */
+  .screentone {
+    background-image: radial-gradient(rgb(var(--rule) / var(--tone)) 1px, transparent 1.15px);
+    background-size: 5px 5px;
+  }
+  .screentone-fine {
+    background-image: radial-gradient(rgb(var(--rule) / var(--tone)) 0.7px, transparent 0.9px);
+    background-size: 3px 3px;
+  }
+  /* Tone that fades out downward, the way a gradient screentone sheet does. */
+  .tone-fade {
+    -webkit-mask-image: linear-gradient(to bottom, #000, transparent);
+    mask-image: linear-gradient(to bottom, #000, transparent);
+  }
+
+  /* Preserve 3D through a wrapper so tilted cards keep their depth. */
+  .preserve-3d {
+    transform-style: preserve-3d;
+  }
+  .backface-hidden {
+    backface-visibility: hidden;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  /* Horizontal chip and tab strips scroll, but a visible scrollbar under a row
+     of tabs reads as a broken layout rather than an affordance. The strip's own
+     clipped last item is the scroll cue. */
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ===========================================================================
+   Components
+   =========================================================================== */
+@layer components {
+  /* A printed plate: the standard raised surface. Hairline rule, tight corner,
+     warm contact shadow. This replaces every "glass card" in the app. */
+  .plate {
+    background-color: rgb(var(--paper-2));
+    border: 1px solid rgb(var(--rule) / 0.12);
+    border-radius: 3px;
+    box-shadow:
+      0 1px 0 rgb(var(--rule) / 0.06),
+      0 12px 28px -18px rgb(var(--cast) / 0.5);
+  }
+
+  /* The masthead is a printed header band, not a floating glass bar: it sits on
+     the paper and is separated by a real rule. */
+  .masthead {
+    background-color: rgb(var(--paper) / 0.92);
+    backdrop-filter: blur(12px) saturate(140%);
+    border-bottom: 1px solid rgb(var(--rule) / 0.14);
+  }
+
+  /* Primary action. The 3px offset in federal blue reads as a two-colour print
+     that didn't quite register — the one place the second ink is allowed to
+     show up outside of charts. It collapses into the button on press. */
+  .btn-riso {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 2px;
+    background-color: rgb(var(--riso));
+    color: rgb(var(--riso-ink));
+    padding: 0.5rem 1rem;
+    font-weight: 700;
+    font-stretch: 112%;
+    letter-spacing: 0.01em;
+    box-shadow: 3px 3px 0 rgb(var(--blue) / 0.85);
+    transition:
+      transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 0.12s cubic-bezier(0.2, 0.8, 0.2, 1),
+      background-color 0.12s ease;
+  }
+  .btn-riso:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 rgb(var(--blue) / 0.85);
+  }
+  .btn-riso:active:not(:disabled) {
+    transform: translate(3px, 3px);
+    box-shadow: 0 0 0 rgb(var(--blue) / 0.85);
+  }
+  .btn-riso:disabled {
+    opacity: 0.4;
+    pointer-events: none;
+    box-shadow: none;
+  }
+
+  /* Secondary action: ink on paper, hairline rule, no fill until hover. */
+  .btn-plain {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 2px;
+    border: 1px solid rgb(var(--rule) / 0.22);
+    color: rgb(var(--ink));
+    padding: 0.5rem 0.9rem;
+    font-weight: 600;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      transform 0.1s ease;
+  }
+  .btn-plain:hover:not(:disabled) {
+    background-color: rgb(var(--rule) / 0.07);
+    border-color: rgb(var(--rule) / 0.34);
+  }
+  .btn-plain:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  .btn-plain:disabled {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  /* Text inputs read as a ruled field on a form, underline first. */
+  .field {
+    width: 100%;
+    background-color: rgb(var(--paper-2));
+    border: 1px solid rgb(var(--rule) / 0.16);
+    border-radius: 2px;
+    padding: 0.6rem 0.8rem;
+    color: rgb(var(--ink));
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+  .field::placeholder {
+    color: rgb(var(--ink-muted));
+  }
+  .field:focus {
+    outline: none;
+    border-color: rgb(var(--riso));
+    box-shadow: inset 0 -2px 0 rgb(var(--riso));
+  }
+
+  /* An eyebrow label: small, narrow, letterspaced, always paired with a rule.
+     Used to head every section so structure is legible without boxes. */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: 'Space Mono', ui-monospace, monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgb(var(--ink-muted));
+  }
+
+  .no-spin::-webkit-outer-spin-button,
+  .no-spin::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .no-spin {
+    -moz-appearance: textfield;
+  }
+}
