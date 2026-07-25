@@ -4,12 +4,19 @@
 // rest of the app never touches localStorage directly.
 // ---------------------------------------------------------------------------
 
-const STORAGE_KEY = 'shelf.library.v1'
-const CURRENT_VERSION = 1
+export const STORAGE_KEY = 'shelf.library.v1'
+export const OUTBOX_KEY = 'shelf.outbox.v1'
+const CURRENT_VERSION = 2
 
-// Shape of a fresh, empty library.
+// v2 adds three fields to the v1 shape:
+//   tombstones — { [mediaId]: deletedAtMs }, so a delete made offline survives
+//                until it has been pushed. Without them the next pull happily
+//                resurrects anything deleted on another device.
+//   cursor     — the highest server_updated_at seen, for incremental pulls.
+//   userId     — whose mirror this is, so one account's shelf is never merged
+//                into another's on a shared machine.
 export function emptyLibrary() {
-  return { version: CURRENT_VERSION, entries: {} }
+  return { version: CURRENT_VERSION, entries: {}, tombstones: {}, cursor: null, userId: null }
 }
 
 /**
@@ -42,13 +49,47 @@ export function saveLibrary(library) {
   }
 }
 
-// Forward-compatible migration hook. For now v1 is the only version; unknown
-// shapes are normalized into a valid library.
+// Migration is purely additive, so a v1 blob upgrades by gaining defaults.
+// Anything unrecognisable becomes an empty library — the app must always boot.
 function migrate(data) {
-  if (!data || typeof data !== 'object' || typeof data.entries !== 'object') {
+  if (!data || typeof data !== 'object' || typeof data.entries !== 'object' || data.entries === null) {
     return emptyLibrary()
   }
-  return { version: CURRENT_VERSION, entries: data.entries || {} }
+  return {
+    version: CURRENT_VERSION,
+    entries: data.entries || {},
+    tombstones: data.tombstones || {},
+    cursor: data.cursor ?? null,
+    userId: data.userId ?? null,
+  }
+}
+
+/** Ids with local changes that have not reached the server yet. */
+export function loadOutbox() {
+  try {
+    const raw = localStorage.getItem(OUTBOX_KEY)
+    if (!raw) return []
+    const parsed = JSON.parse(raw)
+    return Array.isArray(parsed) ? parsed.map(String) : []
+  } catch {
+    return []
+  }
+}
+
+export function saveOutbox(ids) {
+  try {
+    localStorage.setItem(OUTBOX_KEY, JSON.stringify([...ids].map(String)))
+    return true
+  } catch (err) {
+    console.error('[storage] failed to save outbox:', err)
+    return false
+  }
+}
+
+/** Explicit sign-out only. Never call this for an expired session. */
+export function clearAllLocal() {
+  localStorage.removeItem(STORAGE_KEY)
+  localStorage.removeItem(OUTBOX_KEY)
 }
 
 // ---- Export / Import -------------------------------------------------------
