@@ -98,10 +98,36 @@ export function AccountMenu({ onOpenSettings }) {
   )
 }
 
-/** Avatar from the provider, or a riso initial block when there isn't one. */
+/**
+ * Avatar from the provider, or a riso initial block when there isn't one.
+ *
+ * A URL that fails to load falls back to the same block. Having one is not the
+ * same as it working: Google's CDN answers 403 for a request whose referrer it
+ * doesn't like, and provider URLs expire. Without this the button showed the
+ * browser's broken-image glyph, because the old code only checked whether the
+ * URL was *present*.
+ *
+ * `no-referrer` addresses that 403 at the source — these are public images and
+ * the CDN is happier when we send no referrer than when we send a localhost one.
+ */
 function Avatar({ user }) {
   const url = user.user_metadata?.avatar_url
-  if (url) return <img src={url} alt="" className="h-full w-full object-cover" />
+  // Track which URL failed rather than a boolean, so signing into a different
+  // account re-tries instead of inheriting the previous one's failure.
+  const [failedUrl, setFailedUrl] = useState(null)
+
+  if (url && failedUrl !== url) {
+    return (
+      <img
+        src={url}
+        alt=""
+        referrerPolicy="no-referrer"
+        onError={() => setFailedUrl(url)}
+        className="h-full w-full object-cover"
+      />
+    )
+  }
+
   const initial = (user.email ?? '?').charAt(0).toUpperCase()
   return (
     <span className="tabular grid h-full w-full place-items-center bg-riso text-[13px] font-bold text-riso-ink">
