@@ -170,6 +170,23 @@ export function SettingsView() {
           />
         </div>
       </section>
+
+      <section className="pb-4">
+        <SectionHead label="Search" className="mt-8" />
+        <div className="mt-2">
+          <SettingRow
+            label="Allow adult titles"
+            description="Adult results are hidden by default. This lets them appear in search."
+            control={
+              <Segmented
+                value={prefs.allowAdult}
+                onChange={(v) => setPref('allowAdult', v)}
+                options={BOOL_OPTIONS}
+              />
+            }
+          />
+        </div>
+      </section>
     </div>
   )
 }

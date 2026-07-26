@@ -122,12 +122,15 @@ const SEARCH_FIELDS = /* GraphQL */ `
   genres
 `
 
-const searchQuery = (hasType) =>
-  hasType
+function searchQuery(withType, allowAdult) {
+  // Absent means "no restriction". `isAdult: true` would return ONLY adult
+  // titles, which is not what the preference asks for.
+  const adult = allowAdult ? '' : ', isAdult: false'
+  return withType
     ? /* GraphQL */ `
         query Search($search: String, $type: MediaType, $page: Int) {
           Page(page: $page, perPage: 18) {
-            media(search: $search, type: $type, isAdult: false, sort: SEARCH_MATCH) {
+            media(search: $search, type: $type${adult}, sort: SEARCH_MATCH) {
               ${SEARCH_FIELDS}
             }
           }
@@ -136,12 +139,13 @@ const searchQuery = (hasType) =>
     : /* GraphQL */ `
         query Search($search: String, $page: Int) {
           Page(page: $page, perPage: 18) {
-            media(search: $search, isAdult: false, sort: SEARCH_MATCH) {
+            media(search: $search${adult}, sort: SEARCH_MATCH) {
               ${SEARCH_FIELDS}
             }
           }
         }
       `
+}
 
 // DETAIL: everything the modal shows for a single title — full description,
 // banner, genres, counts, score.
@@ -175,7 +179,7 @@ const DETAIL_QUERY = /* GraphQL */ `
  * or null for "all". We map it to AniList's MediaType and, for the KR/CN cases,
  * filter the results by countryOfOrigin since AniList can't filter that directly.
  */
-export async function searchMedia(term, typeFilter, signal) {
+export async function searchMedia(term, typeFilter, signal, allowAdult = false) {
   const trimmed = (term || '').trim()
   if (!trimmed) return []
 
@@ -186,7 +190,7 @@ export async function searchMedia(term, typeFilter, signal) {
   const variables = mediaType
     ? { search: trimmed, type: mediaType, page: 1 }
     : { search: trimmed, page: 1 }
-  const data = await enqueue(searchQuery(Boolean(mediaType)), variables, signal)
+  const data = await enqueue(searchQuery(Boolean(mediaType), allowAdult), variables, signal)
   let media = data?.Page?.media ?? []
 
   // Client-side country narrowing for manhwa (KR) / manhua (CN).

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Search, X } from 'lucide-react'
 import { useSearch } from '../hooks/useSearch.js'
+import { usePrefs } from '../context/PreferencesContext.jsx'
 import { onThrottle } from '../lib/anilist.js'
 import { TYPE_ORDER, TYPES } from '../lib/types.js'
 import { SearchResults } from './SearchResults.jsx'
@@ -21,7 +22,8 @@ export function SearchBar({ onPick, initialQuery = '', autoFocus = false }) {
   const containerRef = useRef(null)
   const inputRef = useRef(null)
 
-  const { results, loading, error, retry } = useSearch(term, typeFilter)
+  const { prefs } = usePrefs()
+  const { results, loading, error, retry } = useSearch(term, typeFilter, prefs.allowAdult)
 
   // Adopt a query handed over from elsewhere, and open the list for it.
   useEffect(() => {

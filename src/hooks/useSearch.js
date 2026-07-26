@@ -9,9 +9,10 @@ import { jikanSearch } from '../lib/jikan.js'
  *
  * @param term       raw search string from the input
  * @param typeFilter one of our TYPE keys or null for "all"
+ * @param allowAdult whether adult titles are allowed in results
  * @returns { results, loading, error, retry }
  */
-export function useSearch(term, typeFilter) {
+export function useSearch(term, typeFilter, allowAdult = false) {
   const debounced = useDebounce(term, 350)
   const [results, setResults] = useState([])
   const [loading, setLoading] = useState(false)
@@ -39,13 +40,13 @@ export function useSearch(term, typeFilter) {
 
     ;(async () => {
       try {
-        let media = await searchMedia(q, typeFilter, controller.signal)
+        let media = await searchMedia(q, typeFilter, controller.signal, allowAdult)
 
         // Fallback: if AniList found nothing, try Jikan (MyAnimeList) for the
         // same term so obscure titles still surface.
         if (media.length === 0) {
           try {
-            media = await jikanSearch(q, typeFilter === 'ANIME', controller.signal)
+            media = await jikanSearch(q, typeFilter === 'ANIME', controller.signal, allowAdult)
           } catch {
             /* fallback is best-effort; ignore its failures */
           }
@@ -63,7 +64,7 @@ export function useSearch(term, typeFilter) {
     })()
 
     return () => controller.abort()
-  }, [debounced, typeFilter, nonce])
+  }, [debounced, typeFilter, nonce, allowAdult])
 
   return { results, loading, error, retry: () => setNonce((n) => n + 1) }
 }

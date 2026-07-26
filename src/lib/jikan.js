@@ -13,12 +13,14 @@ const BASE = 'https://api.jikan.moe/v4'
  * Fallback search. `isAnime` decides which Jikan endpoint we hit. Returns objects
  * shaped like AniList media (id prefixed to avoid colliding with AniList ids).
  */
-export async function jikanSearch(term, isAnime, signal) {
+export async function jikanSearch(term, isAnime, signal, allowAdult = false) {
   const trimmed = (term || '').trim()
   if (!trimmed) return []
 
   const kind = isAnime ? 'anime' : 'manga'
-  const url = `${BASE}/${kind}?q=${encodeURIComponent(trimmed)}&limit=12&sfw=true`
+  const url =
+    `${BASE}/${kind}?q=${encodeURIComponent(trimmed)}&limit=12` +
+    (allowAdult ? '' : '&sfw=true')
 
   const res = await fetch(url, { signal })
   if (!res.ok) throw new Error(`Jikan request failed (${res.status})`)
