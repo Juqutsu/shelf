@@ -157,6 +157,17 @@ export function SettingsView() {
               />
             }
           />
+          <SettingRow
+            label="Complete on last unit"
+            description="Reaching the final chapter or episode moves a title to Completed by itself."
+            control={
+              <Segmented
+                value={prefs.completeOnLastUnit}
+                onChange={(v) => setPref('completeOnLastUnit', v)}
+                options={BOOL_OPTIONS}
+              />
+            }
+          />
         </div>
       </section>
     </div>

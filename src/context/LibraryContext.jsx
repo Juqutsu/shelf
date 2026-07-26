@@ -15,6 +15,7 @@ import { mergeLibrary } from '../lib/sync/merge.js'
 import { createEngine } from '../lib/sync/engine.js'
 import { deriveType, bestTitle } from '../lib/types.js'
 import { useAuth } from './AuthContext.jsx'
+import { usePrefs } from './PreferencesContext.jsx'
 import { supabase } from '../lib/supabase.js'
 
 // ---------------------------------------------------------------------------
@@ -93,10 +94,14 @@ function reducer(state, action) {
       const progress = clampProgress(action.progress, entry.totalUnits)
 
       // Auto-status: reaching the total marks it Completed; nudging a Completed
-      // item back below its total returns it to Reading/Watching.
+      // item back below its total returns it to Reading/Watching. Both halves
+      // are governed by the same preference — turning it off must not leave
+      // the demotion running, or progress edits would still move the status.
       let status = entry.status
-      if (entry.totalUnits && progress >= entry.totalUnits) status = 'COMPLETED'
-      else if (entry.status === 'COMPLETED' && progress < entry.totalUnits) status = 'CURRENT'
+      if (action.autoComplete !== false) {
+        if (entry.totalUnits && progress >= entry.totalUnits) status = 'COMPLETED'
+        else if (entry.status === 'COMPLETED' && progress < entry.totalUnits) status = 'CURRENT'
+      }
 
       return patch(state, action.id, { progress, status, updatedAt: now() })
     }
@@ -147,6 +152,7 @@ function patch(state, id, fields) {
 
 export function LibraryProvider({ children }) {
   const { user } = useAuth()
+  const { prefs } = usePrefs()
   const [syncState, setSyncState] = useState('idle')
   const [lastSyncedAt, setLastSyncedAt] = useState(null)
   const engineRef = useRef(null)
@@ -210,10 +216,10 @@ export function LibraryProvider({ children }) {
   )
   const updateProgress = useCallback(
     (id, progress) => {
-      dispatch({ type: 'SET_PROGRESS', id, progress })
+      dispatch({ type: 'SET_PROGRESS', id, progress, autoComplete: prefs.completeOnLastUnit })
       enqueue(id)
     },
-    [enqueue],
+    [enqueue, prefs.completeOnLastUnit],
   )
   const setStatus = useCallback(
     (id, status) => {
