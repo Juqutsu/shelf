@@ -106,7 +106,7 @@ export function StatsDashboard() {
         </section>
 
         <section>
-          <SectionHead label="Most-read genres" />
+          <SectionHead label="Top genres" />
           <div className="mt-4">
             {/* Genres overlap — one title counts in several — so these scale to
                 the largest row, not to the shelf. */}

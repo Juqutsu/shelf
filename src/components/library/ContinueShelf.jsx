@@ -53,7 +53,7 @@ export function ContinueShelf({ onOpen }) {
   return (
     <section>
       <SectionHead
-        label="Still reading"
+        label="Continue"
         count={String(reading.length).padStart(2, '0')}
         action={
           reading.length > 2 && (

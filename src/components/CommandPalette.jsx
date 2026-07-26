@@ -82,7 +82,7 @@ export function CommandPalette({ open, onOpenChange, onOpenEntry, onView, onSear
         <Command.Input
           value={query}
           onValueChange={setQuery}
-          placeholder="Find a volume, or jump somewhere…"
+          placeholder="Find a title, or jump somewhere…"
           className="w-full bg-transparent py-4 text-[15px] text-ink outline-none placeholder:text-ink-muted"
         />
         <kbd className="tabular hidden shrink-0 border border-rule/20 px-1.5 py-0.5 text-[10px] text-ink-muted sm:block">

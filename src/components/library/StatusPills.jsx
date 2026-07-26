@@ -4,7 +4,7 @@ import { STATUS_ORDER, statusInk } from '../../lib/types.js'
 // The shelf mixes read and watched media, so these tabs use combined labels.
 // Kept short — the count next to each one is the information that varies.
 const COMBINED_LABELS = {
-  CURRENT: 'Reading',
+  CURRENT: 'In progress',
   PLANNING: 'Planned',
   COMPLETED: 'Finished',
   PAUSED: 'On hold',

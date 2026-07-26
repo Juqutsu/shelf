@@ -7,7 +7,7 @@ const COPY = {
     action: 'Find something',
   },
   filter: {
-    title: 'No volumes match',
+    title: 'No titles match',
     body: 'Change the status or clear the filters to see the rest of the shelf.',
     action: null,
   },

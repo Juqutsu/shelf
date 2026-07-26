@@ -30,7 +30,7 @@ export function MergeDialog({ localCount, accountCount, onMerge, onKeepAccount, 
               You have two shelves
             </Dialog.Title>
             <Dialog.Description className="mt-3 text-sm leading-relaxed text-ink-muted">
-              This device has volumes that aren't in your account yet.
+              This device has titles that aren't in your account yet.
             </Dialog.Description>
 
             <SectionHead label="Counts" className="mt-6" />

@@ -46,7 +46,7 @@ export function Navbar({ view, onView, onOpenCommand }) {
             </span>
           </button>
           <span className="tabular hidden text-[9px] uppercase tracking-[0.16em] text-ink-muted sm:block">
-            {count} {count === 1 ? 'volume' : 'volumes'}
+            {count} {count === 1 ? 'title' : 'titles'}
             <SyncStamp />
           </span>
         </div>
