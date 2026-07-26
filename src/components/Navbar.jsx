@@ -1,20 +1,11 @@
 import { useRef } from 'react'
 import { motion } from 'framer-motion'
-import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import {
-  Library,
-  Search,
-  Dices,
-  BarChart3,
-  Download,
-  Upload,
-  Moon,
-  Sun,
-  MoreHorizontal,
-} from 'lucide-react'
+import { Library, Search, Dices, BarChart3, Moon, Sun } from 'lucide-react'
 import { useLibrary } from '../context/LibraryContext.jsx'
 import { useTheme } from '../context/ThemeContext.jsx'
 import { useToast } from './ui/Toast.jsx'
+import { AccountMenu } from './account/AccountMenu.jsx'
+import { SyncStamp } from './account/SyncStamp.jsx'
 
 const TABS = [
   { key: 'library', label: 'Shelf', Icon: Library },
@@ -30,7 +21,7 @@ const TABS = [
  * every section below it, so one device carries navigation and structure.
  */
 export function Navbar({ view, onView, onOpenCommand }) {
-  const { exportLibrary, importLibrary, count } = useLibrary()
+  const { importLibrary, count } = useLibrary()
   const { theme, toggle } = useTheme()
   const toast = useToast()
   const fileRef = useRef(null)
@@ -47,10 +38,6 @@ export function Navbar({ view, onView, onOpenCommand }) {
       e.target.value = '' // allow re-importing the same file
     }
   }
-
-  const menuItem =
-    'flex cursor-pointer select-none items-center gap-2.5 px-2.5 py-2 text-sm text-ink-muted ' +
-    'outline-none data-[highlighted]:bg-rule/[0.08] data-[highlighted]:text-ink'
 
   return (
     <header className="masthead sticky top-0 z-50">
@@ -73,6 +60,7 @@ export function Navbar({ view, onView, onOpenCommand }) {
             </span>
             <span className="tabular mt-1 block text-[9px] uppercase tracking-[0.16em] text-ink-muted">
               {count} {count === 1 ? 'volume' : 'volumes'}
+              <SyncStamp />
             </span>
           </span>
         </button>
@@ -133,38 +121,7 @@ export function Navbar({ view, onView, onOpenCommand }) {
             </motion.span>
           </button>
 
-          <DropdownMenu.Root>
-            <DropdownMenu.Trigger asChild>
-              <button
-                className="grid h-9 w-9 place-items-center border border-rule/20 text-ink-muted transition hover:bg-rule/[0.07] hover:text-ink data-[state=open]:bg-rule/[0.07]"
-                aria-label="Backup options"
-              >
-                <MoreHorizontal size={17} />
-              </button>
-            </DropdownMenu.Trigger>
-            <DropdownMenu.Portal>
-              <DropdownMenu.Content
-                align="end"
-                sideOffset={6}
-                className="z-[80] min-w-[13rem] border border-rule/15 bg-paper-2 p-1 shadow-plate data-[state=open]:animate-ink-in"
-              >
-                <DropdownMenu.Item
-                  className={menuItem}
-                  onSelect={() => {
-                    exportLibrary()
-                    toast('Backup saved to your downloads', 'success')
-                  }}
-                >
-                  <Download className="h-4 w-4" />
-                  Export backup
-                </DropdownMenu.Item>
-                <DropdownMenu.Item className={menuItem} onSelect={() => fileRef.current?.click()}>
-                  <Upload className="h-4 w-4" />
-                  Import backup
-                </DropdownMenu.Item>
-              </DropdownMenu.Content>
-            </DropdownMenu.Portal>
-          </DropdownMenu.Root>
+          <AccountMenu fileRef={fileRef} onImportClick={() => fileRef.current?.click()} />
 
           <input
             ref={fileRef}

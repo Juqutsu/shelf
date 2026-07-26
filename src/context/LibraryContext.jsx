@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { toast as sonner } from 'sonner'
 import {
   loadLibrary,
   saveLibrary,
@@ -188,8 +189,13 @@ export function LibraryProvider({ children }) {
     (media, status) => {
       dispatch({ type: 'ADD', media, status })
       enqueue(media.id)
+      // One nudge, ever. Never a wall, never repeated.
+      if (!user && !localStorage.getItem('shelf.nudge.seen')) {
+        localStorage.setItem('shelf.nudge.seen', '1')
+        sonner.info('Saved on this device. Sign in to keep it.')
+      }
     },
-    [enqueue],
+    [enqueue, user],
   )
   const removeEntry = useCallback(
     (id) => {
