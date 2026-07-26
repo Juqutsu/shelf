@@ -40,8 +40,14 @@ export function createEngine({
   async function pull() {
     if (!supabase || stopped) return
     let cursor = getLibrary().cursor
+    let guard = 0
 
     for (;;) {
+      if (++guard > 200) {
+        console.error('[sync] pull exceeded 200 pages; aborting to avoid a hang')
+        break
+      }
+
       let query = supabase
         .from('library_entries')
         .select('*')
@@ -58,10 +64,19 @@ export function createEngine({
       if (error) throw error
       if (!data.length) break
 
-      cursor = data[data.length - 1].server_updated_at
-      applyRemoteRows(data, cursor)
-
-      if (data.length < PAGE_SIZE) break
+      const nextCursor = data[data.length - 1].server_updated_at
+      applyRemoteRows(data, nextCursor)
+      if (data.length < PAGE_SIZE) {
+        cursor = nextCursor
+        break
+      }
+      if (nextCursor === cursor) {
+        // A full page whose rows all share one server_updated_at would return
+        // the same page forever, since the cursor comparison is >=.
+        console.error('[sync] a full page shares one timestamp; aborting to avoid a loop')
+        break
+      }
+      cursor = nextCursor
     }
 
     setCursor(cursor)
@@ -106,6 +121,7 @@ export function createEngine({
       const { error } = await supabase
         .from('library_entries')
         .update({ deleted_at: row.deleted_at, updated_at: row.updated_at })
+        .eq('user_id', userId)
         .eq('media_id', row.media_id)
       if (error) throw tagRows(error, [id])
     }
@@ -156,7 +172,16 @@ export function createEngine({
       const dropped = quarantine(error)
       failures += 1
       const offline = typeof navigator !== 'undefined' && !navigator.onLine
+      const status = error?.status ?? error?.code
+      const authFailure = status === 401 || status === 403 || status === '42501'
       setState(offline ? 'offline' : 'error', { error, dropped })
+      if (authFailure) {
+        // 42501 is Postgres's insufficient_privilege, which is what an RLS
+        // rejection surfaces as. An auth/RLS rejection will not resolve itself
+        // by retrying, so stop instead of looping forever until the next sign-in.
+        console.error('[sync] authorisation rejected; stopping until the next sign-in', error)
+        return
+      }
       if (!offline && !stopped) setTimeout(() => !stopped && syncNow(), backoff())
     } finally {
       inFlight = false
