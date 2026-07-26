@@ -333,19 +333,32 @@ table was simply looser than the surrounding prose. Left as built.
 
 **Title language stayed cut**, as §2 decided. No part of it was implemented.
 
-### Open verification — for a human with credentials
+### Signed-in verification — done 2026-07-26, live against the real project
 
-The **entire signed-in path is unverified by execution**. No Supabase test credentials were available to any
-implementer or reviewer, and the `deviceB.mjs` script from the earlier sync work is not in the repository.
-Static review found — and fixed — one real defect in this region, so it should not be treated as merely
-unobserved. Still unconfirmed end to end:
+All five checks were run end to end against the production Supabase project on the `test@shelf.local`
+account, with a rebuilt device-B harness talking to PostgREST directly over `fetch`. Results:
 
-1. a live `clearShelf()` actually pushing `deleted_at` to Supabase;
-2. a second device's next pull removing those entries;
-3. a second device pushing a stale, older version of a cleared entry **not** resurrecting it (covered only as
-   a `mergeLibrary` unit test, not over the wire);
-4. *Reset this device* while signed in actually re-hydrating the shelf from the account on the next sync;
-5. the signed-in copy of the Account row ("Signed in as …", Sync now, a non-zero `pendingCount`).
+| # | Check | Result |
+|---|---|---|
+| 1 | live `clearShelf()` pushes `deleted_at` | **Pass** — all five live rows tombstoned with one shared timestamp; the outbox drained to empty |
+| 2 | a second device sees the deletion | **Pass** — device B read all six rows carrying `deleted_at` |
+| 3 | a stale resurrection does not win | **Pass** — device B set `deleted_at: null` with a day-old `updated_at`; device A kept its tombstone **and re-pushed the deletion**, `server_updated_at` advancing to prove the write |
+| 4 | reset-while-signed-in re-hydrates | **Failed, then fixed** — see below |
+| 5 | signed-in copy of the Account row | **Pass** — "Signed in as …", Sync now, and both danger-zone descriptions rendered their signed-in variants |
+
+**Check 4 found a real defect.** The `userId` re-stamp worked and no spurious merge dialog appeared, so
+commit `26a7181` did its job. But the shelf stayed empty: nothing asked the engine to pull, which only
+syncs on mount, focus, online, or an explicit call. The dialog's promise that "your account restores it"
+was only honoured after a reload — the user saw an empty shelf and a masthead reading "0 titles", which
+reads as data loss. Fixed in `01c4dc9`: `resetDevice` bumps a nonce that an effect turns into a
+`syncNow()`. It cannot call `syncNow()` directly, because the engine reads its cursor from `stateRef`,
+which only catches up in an effect — a synchronous call would pull with the pre-reset cursor and fetch
+nothing. Verified by sampling the entry count every 150 ms after confirming: `0,2,2,2,…`, so the shelf
+empties and refills without a reload.
+
+Still not exercised: the **OAuth and magic-link sign-in round-trips**. The verification injected a session
+obtained through a password grant, because the sign-in dialog offers only Google, Discord and a magic
+link. That covers everything signed-in behaviour depends on, but not the act of signing in itself.
 
 ### Pre-existing issues found while building this, deliberately not fixed here
 
