@@ -36,7 +36,9 @@ function clampProgress(value, total) {
   return v
 }
 
-function reducer(state, action) {
+// Exported for tests: it is a pure function of (state, action) and is where
+// the tombstone rules actually live.
+export function reducer(state, action) {
   switch (action.type) {
     case 'ADD': {
       const { media, status } = action
@@ -86,6 +88,16 @@ function reducer(state, action) {
         entries: next,
         tombstones: { ...state.tombstones, [action.id]: now() },
       }
+    }
+
+    case 'CLEAR_SHELF': {
+      // Tombstones for everything, not a bare wipe: a hard delete would leave
+      // other devices holding the entries, and their next push would put the
+      // whole shelf back.
+      const stamp = now()
+      const tombstones = { ...state.tombstones }
+      for (const id of Object.keys(state.entries)) tombstones[id] = stamp
+      return { ...state, entries: {}, tombstones }
     }
 
     case 'SET_PROGRESS': {
@@ -214,6 +226,13 @@ export function LibraryProvider({ children }) {
     },
     [enqueue],
   )
+  /** Delete every entry. One dispatch and one write for one user intent. */
+  const clearShelf = useCallback(() => {
+    const ids = Object.keys(stateRef.current.entries)
+    dispatch({ type: 'CLEAR_SHELF' })
+    if (ids.length) outbox.addMany(ids)
+    return ids.length
+  }, [outbox])
   const updateProgress = useCallback(
     (id, progress) => {
       dispatch({ type: 'SET_PROGRESS', id, progress, autoComplete: prefs.completeOnLastUnit })
@@ -413,6 +432,7 @@ export function LibraryProvider({ children }) {
       getEntry,
       addEntry,
       removeEntry,
+      clearShelf,
       updateProgress,
       setStatus,
       setScore,
@@ -439,6 +459,7 @@ export function LibraryProvider({ children }) {
       getEntry,
       addEntry,
       removeEntry,
+      clearShelf,
       updateProgress,
       setStatus,
       setScore,

@@ -202,3 +202,48 @@ describe('mergeLibrary', () => {
     expect(out.pushIds).toEqual([])
   })
 })
+
+describe('clearing the shelf', () => {
+  const row = (id, updatedAt, deleted = false) => ({
+    media_id: String(id),
+    type: 'MANGA',
+    title: 'T' + id,
+    status: 'CURRENT',
+    progress: 1,
+    score: 0,
+    notes: '',
+    genres: [],
+    added_at: new Date(T1).toISOString(),
+    updated_at: new Date(updatedAt).toISOString(),
+    deleted_at: deleted ? new Date(updatedAt).toISOString() : null,
+  })
+
+  // Mirrors the CLEAR_SHELF reducer case: every entry becomes a tombstone,
+  // stamped later than anything the server could still be holding.
+  const clear = (state) => {
+    const tombstones = { ...state.tombstones }
+    for (const id of Object.keys(state.entries)) tombstones[id] = T3
+    return { ...state, entries: {}, tombstones }
+  }
+
+  it('tombstones every entry and leaves none behind', () => {
+    const cleared = clear({
+      entries: { 1: entry(T1, { id: 1 }), 2: entry(T1, { id: 2 }) },
+      tombstones: {},
+    })
+    expect(cleared.entries).toEqual({})
+    expect(Object.keys(cleared.tombstones).sort()).toEqual(['1', '2'])
+  })
+
+  it('keeps an older server row from resurrecting a cleared entry', () => {
+    const cleared = clear({ entries: { 1: entry(T1, { id: 1 }) }, tombstones: {} })
+    const { entries } = mergeLibrary(cleared, [row(1, T2)])
+    expect(entries['1']).toBeUndefined()
+  })
+
+  it('still pushes the deletion so the server learns about it', () => {
+    const cleared = clear({ entries: { 1: entry(T1, { id: 1 }) }, tombstones: {} })
+    const { pushIds } = mergeLibrary(cleared, [row(1, T2)])
+    expect(pushIds).toContain('1')
+  })
+})
