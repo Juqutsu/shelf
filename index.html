@@ -8,17 +8,30 @@
     <meta name="theme-color" content="#ece7dd" media="(prefers-color-scheme: light)" />
     <title>Shelf — anime &amp; manga tracker</title>
 
-    <!-- Set the theme before first paint to avoid a flash of the wrong mode. -->
+    <!-- Set the theme before first paint to avoid a flash of the wrong mode.
+         Runs before React exists, so it reads the preference blob directly.
+         Every step degrades to the OS preference rather than throwing. -->
     <script>
       (function () {
+        var prefersDark = false
         try {
-          var saved = localStorage.getItem('shelf.theme')
-          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-          var dark = saved ? saved === 'dark' : prefersDark
+          prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+        } catch (e) {}
+        var theme = 'system'
+        try {
+          var raw = localStorage.getItem('shelf.prefs.v1')
+          if (raw) {
+            var parsed = JSON.parse(raw)
+            if (parsed && typeof parsed.theme === 'string') theme = parsed.theme
+          } else {
+            var legacy = localStorage.getItem('shelf.theme')
+            if (legacy === 'light' || legacy === 'dark') theme = legacy
+          }
+        } catch (e) {}
+        var dark = theme === 'system' ? prefersDark : theme === 'dark'
+        try {
           document.documentElement.classList.toggle('dark', dark)
-        } catch (e) {
-          document.documentElement.classList.add('dark')
-        }
+        } catch (e) {}
       })()
     </script>
 

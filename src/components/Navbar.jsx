@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { motion } from 'framer-motion'
 import { Library, Search, Dices, BarChart3, Moon, Sun } from 'lucide-react'
 import { useLibrary } from '../context/LibraryContext.jsx'
-import { useTheme } from '../context/ThemeContext.jsx'
+import { usePrefs } from '../context/PreferencesContext.jsx'
 import { useToast } from './ui/Toast.jsx'
 import { AccountMenu } from './account/AccountMenu.jsx'
 import { SyncStamp } from './account/SyncStamp.jsx'
@@ -22,7 +22,7 @@ const TABS = [
  */
 export function Navbar({ view, onView, onOpenCommand }) {
   const { importLibrary, count } = useLibrary()
-  const { theme, toggle } = useTheme()
+  const { resolvedTheme, toggleTheme } = usePrefs()
   const toast = useToast()
   const fileRef = useRef(null)
 
@@ -109,18 +109,18 @@ export function Navbar({ view, onView, onOpenCommand }) {
           </button>
 
           <button
-            onClick={toggle}
+            onClick={toggleTheme}
             className="grid h-9 w-9 place-items-center border border-rule/20 text-ink-muted transition hover:bg-rule/[0.07] hover:text-ink"
-            title={theme === 'dark' ? 'Switch to Newsprint' : 'Switch to Ink'}
+            title={resolvedTheme === 'dark' ? 'Switch to Newsprint' : 'Switch to Ink'}
             aria-label="Toggle theme"
           >
             <motion.span
-              key={theme}
+              key={resolvedTheme}
               initial={{ rotate: -80, opacity: 0 }}
               animate={{ rotate: 0, opacity: 1 }}
               transition={{ duration: 0.22 }}
             >
-              {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+              {resolvedTheme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
             </motion.span>
           </button>
 

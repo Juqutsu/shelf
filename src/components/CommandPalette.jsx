@@ -12,7 +12,7 @@ import {
   CornerDownLeft,
 } from 'lucide-react'
 import { useLibrary } from '../context/LibraryContext.jsx'
-import { useTheme } from '../context/ThemeContext.jsx'
+import { usePrefs } from '../context/PreferencesContext.jsx'
 import { useToast } from './ui/Toast.jsx'
 import { TYPES, statusInk, statusLabel } from '../lib/types.js'
 
@@ -27,7 +27,7 @@ import { TYPES, statusInk, statusLabel } from '../lib/types.js'
  */
 export function CommandPalette({ open, onOpenChange, onOpenEntry, onView, onSearchExternal }) {
   const { entries, updateProgress, exportLibrary } = useLibrary()
-  const { theme, toggle } = useTheme()
+  const { resolvedTheme, toggleTheme } = usePrefs()
   const toast = useToast()
   const [query, setQuery] = useState('')
 
@@ -190,9 +190,9 @@ export function CommandPalette({ open, onOpenChange, onOpenEntry, onView, onSear
               <Search className="h-4 w-4" /> Search AniList for “{query}”
             </Command.Item>
           )}
-          <Command.Item value="theme dark light toggle" onSelect={run(toggle)} className={item}>
-            {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            Switch to {theme === 'dark' ? 'Newsprint' : 'Ink'}
+          <Command.Item value="theme dark light toggle" onSelect={run(toggleTheme)} className={item}>
+            {resolvedTheme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            Switch to {resolvedTheme === 'dark' ? 'Newsprint' : 'Ink'}
           </Command.Item>
           <Command.Item
             value="export backup download"
