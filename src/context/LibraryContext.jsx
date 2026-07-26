@@ -11,7 +11,9 @@ import {
 } from '../lib/storage.js'
 import { createOutbox } from '../lib/sync/outbox.js'
 import { mergeLibrary } from '../lib/sync/merge.js'
+import { createEngine } from '../lib/sync/engine.js'
 import { deriveType, bestTitle } from '../lib/types.js'
+import { useAuth } from './AuthContext.jsx'
 
 // ---------------------------------------------------------------------------
 // LibraryContext: the single source of truth for everything the user has saved.
@@ -138,6 +140,11 @@ function patch(state, id, fields) {
 }
 
 export function LibraryProvider({ children }) {
+  const { user } = useAuth()
+  const [syncState, setSyncState] = useState('idle')
+  const [lastSyncedAt, setLastSyncedAt] = useState(null)
+  const engineRef = useRef(null)
+
   // Lazy init: hydrate from localStorage exactly once on mount.
   const [state, dispatch] = useReducer(reducer, null, loadLibrary)
 
@@ -244,6 +251,39 @@ export function LibraryProvider({ children }) {
   const setCursor = useCallback((cursor) => dispatch({ type: 'SET_CURSOR', cursor }), [])
   const setUserId = useCallback((userId) => dispatch({ type: 'SET_USER_ID', userId }), [])
 
+  // One sync engine per signed-in user. Torn down (and its listeners removed)
+  // the moment there is no user, so a guest never has a live engine around.
+  useEffect(() => {
+    if (!user) {
+      engineRef.current?.stop()
+      engineRef.current = null
+      setSyncState('idle')
+      return
+    }
+
+    const engine = createEngine({
+      userId: user.id,
+      getLibrary: () => stateRef.current,
+      getOutbox: () => outbox,
+      applyRemoteRows,
+      setCursor,
+      onState: (state, extra) => {
+        setSyncState(state)
+        if (state === 'idle' && extra?.at) setLastSyncedAt(extra.at)
+      },
+    })
+    engineRef.current = engine
+    engine.start()
+    return () => engine.stop()
+  }, [user, outbox, applyRemoteRows, setCursor])
+
+  // Every local mutation nudges the debounced push.
+  useEffect(() => {
+    if (pendingCount > 0) engineRef.current?.schedulePush()
+  }, [pendingCount])
+
+  const syncNow = useCallback(() => engineRef.current?.syncNow(), [])
+
   /** Explicit sign-out only. Never call this for an expired session. */
   const resetLocal = useCallback(() => {
     outbox.clear()
@@ -280,6 +320,9 @@ export function LibraryProvider({ children }) {
       setUserId,
       resetLocal,
       replaceAll,
+      syncState,
+      lastSyncedAt,
+      syncNow,
     }),
     [
       entries,
@@ -301,6 +344,9 @@ export function LibraryProvider({ children }) {
       setUserId,
       resetLocal,
       replaceAll,
+      syncState,
+      lastSyncedAt,
+      syncNow,
     ],
   )
 
