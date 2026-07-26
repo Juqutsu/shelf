@@ -168,6 +168,8 @@ export function LibraryProvider({ children }) {
   const [syncState, setSyncState] = useState('idle')
   const [lastSyncedAt, setLastSyncedAt] = useState(null)
   const engineRef = useRef(null)
+  // Bumped by `resetDevice` to ask for a refill once the reset has committed.
+  const [resetNonce, setResetNonce] = useState(0)
 
   // Lazy init: hydrate from localStorage exactly once on mount.
   const [state, dispatch] = useReducer(reducer, null, loadLibrary)
@@ -314,16 +316,31 @@ export function LibraryProvider({ children }) {
    * "Reset this device": throw away the local copy and let the account restore
    * it. Signed out this is exactly `resetLocal`. Signed in, the mirror is
    * immediately re-stamped as belonging to this account, because the session —
-   * and with it the sync engine — keeps running: the engine repopulates
-   * `entries` from a full pull, and a mirror holding entries under a null
-   * `userId` is precisely the state the reconcile effect reads as "a guest
-   * shelf meeting an account shelf". Both dispatches land in one React batch,
-   * so no render ever observes the un-stamped mirror.
+   * and with it the sync engine — keeps running, and a mirror holding entries
+   * under a null `userId` is precisely the state the reconcile effect reads as
+   * "a guest shelf meeting an account shelf". Both dispatches land in one React
+   * batch, so no render ever observes the un-stamped mirror.
+   *
+   * The refill is requested through `resetNonce` rather than by calling
+   * `syncNow()` here. The engine reads its cursor from `stateRef`, which only
+   * catches up in an effect, so a synchronous call would pull with the
+   * pre-reset cursor and fetch nothing — leaving an empty shelf until the next
+   * reload, which is exactly what this used to do.
    */
   const resetDevice = useCallback(() => {
     resetLocal()
-    if (user) setUserId(user.id)
+    if (user) {
+      setUserId(user.id)
+      setResetNonce((n) => n + 1)
+    }
   }, [resetLocal, setUserId, user])
+
+  // Declared after the `stateRef` effect above on purpose: effects run in
+  // declaration order, so by the time this one fires the ref already holds the
+  // reset state and the pull starts from a null cursor — a full download.
+  useEffect(() => {
+    if (resetNonce > 0) engineRef.current?.syncNow()
+  }, [resetNonce])
 
   const resolveReconcile = useCallback(
     (choice) => {
