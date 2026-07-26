@@ -1,5 +1,16 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useReducer } from 'react'
-import { loadLibrary, saveLibrary, exportLibrary, importLibraryFile } from '../lib/storage.js'
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import {
+  loadLibrary,
+  saveLibrary,
+  exportLibrary,
+  importLibraryFile,
+  emptyLibrary,
+  loadOutbox,
+  saveOutbox,
+  clearAllLocal,
+} from '../lib/storage.js'
+import { createOutbox } from '../lib/sync/outbox.js'
+import { mergeLibrary } from '../lib/sync/merge.js'
 import { deriveType, bestTitle } from '../lib/types.js'
 
 // ---------------------------------------------------------------------------
@@ -59,7 +70,13 @@ function reducer(state, action) {
     case 'REMOVE': {
       const next = { ...state.entries }
       delete next[action.id]
-      return { ...state, entries: next }
+      // A tombstone, not just a deletion: without it the next pull from another
+      // device happily resurrects what was deleted here.
+      return {
+        ...state,
+        entries: next,
+        tombstones: { ...state.tombstones, [action.id]: now() },
+      }
     }
 
     case 'SET_PROGRESS': {
@@ -94,6 +111,20 @@ function reducer(state, action) {
     case 'REPLACE_ALL':
       return action.library
 
+    case 'MERGE_REMOTE': {
+      const { entries, tombstones } = mergeLibrary(state, action.rows)
+      return { ...state, entries, tombstones, cursor: action.cursor ?? state.cursor }
+    }
+
+    case 'SET_CURSOR':
+      return { ...state, cursor: action.cursor }
+
+    case 'SET_USER_ID':
+      return { ...state, userId: action.userId }
+
+    case 'RESET_LOCAL':
+      return emptyLibrary()
+
     default:
       return state
   }
@@ -110,28 +141,117 @@ export function LibraryProvider({ children }) {
   // Lazy init: hydrate from localStorage exactly once on mount.
   const [state, dispatch] = useReducer(reducer, null, loadLibrary)
 
+  // applyRemoteRows needs the current state without re-creating itself on every
+  // change, so a ref tracks it in parallel with the reducer state.
+  const stateRef = useRef(state)
+  useEffect(() => {
+    stateRef.current = state
+  }, [state])
+
+  // One outbox per provider instance, seeded from localStorage so changes made
+  // before a reload are not lost. Persisting on every change is cheap: it is a
+  // short array of ids, not the library.
+  const outboxRef = useRef(null)
+  if (!outboxRef.current) {
+    outboxRef.current = createOutbox({
+      initial: loadOutbox(),
+      onChange: (ids) => {
+        saveOutbox(ids)
+        setPendingCount(ids.length)
+      },
+    })
+  }
+  const outbox = outboxRef.current
+  const [pendingCount, setPendingCount] = useState(() => loadOutbox().length)
+
   // Persist on every change. storage.saveLibrary swallows its own errors.
   useEffect(() => {
     saveLibrary(state)
   }, [state])
 
   // ---- Actions (stable identities) ----
-  const addEntry = useCallback((media, status) => dispatch({ type: 'ADD', media, status }), [])
-  const removeEntry = useCallback((id) => dispatch({ type: 'REMOVE', id }), [])
-  const updateProgress = useCallback(
-    (id, progress) => dispatch({ type: 'SET_PROGRESS', id, progress }),
-    [],
+  const enqueue = useCallback((id) => outbox.add(id), [outbox])
+
+  const addEntry = useCallback(
+    (media, status) => {
+      dispatch({ type: 'ADD', media, status })
+      enqueue(media.id)
+    },
+    [enqueue],
   )
-  const setStatus = useCallback((id, status) => dispatch({ type: 'SET_STATUS', id, status }), [])
-  const setScore = useCallback((id, score) => dispatch({ type: 'SET_SCORE', id, score }), [])
-  const setNotes = useCallback((id, notes) => dispatch({ type: 'SET_NOTES', id, notes }), [])
+  const removeEntry = useCallback(
+    (id) => {
+      dispatch({ type: 'REMOVE', id })
+      enqueue(id)
+    },
+    [enqueue],
+  )
+  const updateProgress = useCallback(
+    (id, progress) => {
+      dispatch({ type: 'SET_PROGRESS', id, progress })
+      enqueue(id)
+    },
+    [enqueue],
+  )
+  const setStatus = useCallback(
+    (id, status) => {
+      dispatch({ type: 'SET_STATUS', id, status })
+      enqueue(id)
+    },
+    [enqueue],
+  )
+  const setScore = useCallback(
+    (id, score) => {
+      dispatch({ type: 'SET_SCORE', id, score })
+      enqueue(id)
+    },
+    [enqueue],
+  )
+  const setNotes = useCallback(
+    (id, notes) => {
+      dispatch({ type: 'SET_NOTES', id, notes })
+      enqueue(id)
+    },
+    [enqueue],
+  )
 
   const doExport = useCallback(() => exportLibrary(state), [state])
-  const doImport = useCallback(async (file) => {
-    const library = await importLibraryFile(file)
-    dispatch({ type: 'REPLACE_ALL', library })
-    return Object.keys(library.entries).length
-  }, [])
+  const doImport = useCallback(
+    async (file) => {
+      const library = await importLibraryFile(file)
+      dispatch({ type: 'REPLACE_ALL', library })
+      outbox.addMany(Object.keys(library.entries))
+      return Object.keys(library.entries).length
+    },
+    [outbox],
+  )
+
+  /**
+   * Apply a pulled page. Returns the ids the merge decided are newer locally —
+   * those must be re-enqueued or the server never learns about them and the two
+   * devices disagree forever.
+   */
+  const applyRemoteRows = useCallback(
+    (rows, cursor) => {
+      const { pushIds } = mergeLibrary(stateRef.current, rows)
+      dispatch({ type: 'MERGE_REMOTE', rows, cursor })
+      if (pushIds.length) outbox.addMany(pushIds)
+      return pushIds
+    },
+    [outbox],
+  )
+
+  const setCursor = useCallback((cursor) => dispatch({ type: 'SET_CURSOR', cursor }), [])
+  const setUserId = useCallback((userId) => dispatch({ type: 'SET_USER_ID', userId }), [])
+
+  /** Explicit sign-out only. Never call this for an expired session. */
+  const resetLocal = useCallback(() => {
+    outbox.clear()
+    clearAllLocal()
+    dispatch({ type: 'RESET_LOCAL' })
+  }, [outbox])
+
+  const replaceAll = useCallback((library) => dispatch({ type: 'REPLACE_ALL', library }), [])
 
   // Derived: array form + quick membership lookup.
   const entries = useMemo(() => Object.values(state.entries), [state.entries])
@@ -152,8 +272,36 @@ export function LibraryProvider({ children }) {
       setNotes,
       exportLibrary: doExport,
       importLibrary: doImport,
+      library: state,
+      outbox,
+      pendingCount,
+      applyRemoteRows,
+      setCursor,
+      setUserId,
+      resetLocal,
+      replaceAll,
     }),
-    [entries, hasEntry, getEntry, addEntry, removeEntry, updateProgress, setStatus, setScore, setNotes, doExport, doImport],
+    [
+      entries,
+      hasEntry,
+      getEntry,
+      addEntry,
+      removeEntry,
+      updateProgress,
+      setStatus,
+      setScore,
+      setNotes,
+      doExport,
+      doImport,
+      state,
+      outbox,
+      pendingCount,
+      applyRemoteRows,
+      setCursor,
+      setUserId,
+      resetLocal,
+      replaceAll,
+    ],
   )
 
   return <LibraryContext.Provider value={value}>{children}</LibraryContext.Provider>
