@@ -10,6 +10,8 @@ import { LibraryGrid } from './components/library/LibraryGrid.jsx'
 import { EntryModal } from './components/library/EntryModal.jsx'
 import { RandomizerView } from './components/randomizer/RandomizerView.jsx'
 import { StatsDashboard } from './components/stats/StatsDashboard.jsx'
+import { MergeDialog } from './components/account/MergeDialog.jsx'
+import { useLibrary } from './context/LibraryContext.jsx'
 
 /**
  * App shell. Owns the active view, the two modal targets, and the ⌘K palette:
@@ -23,6 +25,7 @@ export default function App() {
   const [cmdOpen, setCmdOpen] = useState(false)
   // Seeds the Discover field when the palette hands off a query.
   const [seedQuery, setSeedQuery] = useState('')
+  const { reconcile, resolveReconcile, exportLibrary } = useLibrary()
 
   const goSearch = (query = '') => {
     setSeedQuery(query)
@@ -75,6 +78,16 @@ export default function App() {
         <AnimatePresence>
           {openEntry && <EntryModal entry={openEntry} onClose={() => setOpenEntry(null)} />}
         </AnimatePresence>
+
+        {reconcile?.needed && (
+          <MergeDialog
+            localCount={reconcile.localCount}
+            accountCount={reconcile.accountCount}
+            onMerge={() => resolveReconcile('merge')}
+            onKeepAccount={() => resolveReconcile('keep-account')}
+            onExport={exportLibrary}
+          />
+        )}
       </div>
     </ToastProvider>
   )

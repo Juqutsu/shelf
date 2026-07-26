@@ -14,6 +14,7 @@ import { mergeLibrary } from '../lib/sync/merge.js'
 import { createEngine } from '../lib/sync/engine.js'
 import { deriveType, bestTitle } from '../lib/types.js'
 import { useAuth } from './AuthContext.jsx'
+import { supabase } from '../lib/supabase.js'
 
 // ---------------------------------------------------------------------------
 // LibraryContext: the single source of truth for everything the user has saved.
@@ -171,6 +172,10 @@ export function LibraryProvider({ children }) {
   const outbox = outboxRef.current
   const [pendingCount, setPendingCount] = useState(() => loadOutbox().length)
 
+  // Set only when both the guest shelf and the account shelf have entries —
+  // the one case ambiguous enough to need a human decision. Null otherwise.
+  const [reconcile, setReconcile] = useState(null)
+
   // Persist on every change. storage.saveLibrary swallows its own errors.
   useEffect(() => {
     saveLibrary(state)
@@ -251,10 +256,70 @@ export function LibraryProvider({ children }) {
   const setCursor = useCallback((cursor) => dispatch({ type: 'SET_CURSOR', cursor }), [])
   const setUserId = useCallback((userId) => dispatch({ type: 'SET_USER_ID', userId }), [])
 
-  // One sync engine per signed-in user. Torn down (and its listeners removed)
-  // the moment there is no user, so a guest never has a live engine around.
+  /** Explicit sign-out only. Never call this for an expired session. */
+  const resetLocal = useCallback(() => {
+    outbox.clear()
+    clearAllLocal()
+    dispatch({ type: 'RESET_LOCAL' })
+  }, [outbox])
+
+  const resolveReconcile = useCallback(
+    (choice) => {
+      if (choice === 'keep-account') {
+        // Drop the guest entries, then pull the account fresh.
+        outbox.clear()
+        dispatch({ type: 'RESET_LOCAL' })
+      } else {
+        // Merge: every local entry is a candidate, so queue them all. The merge
+        // in the engine's pull decides per entry which side actually wins.
+        outbox.addMany(Object.keys(stateRef.current.entries))
+      }
+      setUserId(user.id)
+      setReconcile(null)
+    },
+    [outbox, setUserId, user],
+  )
+
+  // Runs once per sign-in, before the engine starts syncing.
   useEffect(() => {
-    if (!user) {
+    if (!user || !supabase) return
+    let cancelled = false
+
+    ;(async () => {
+      const local = stateRef.current
+      const localCount = Object.keys(local.entries).length
+
+      // A mirror belonging to somebody else is discarded, never merged.
+      if (local.userId && local.userId !== user.id) {
+        resetLocal()
+        setUserId(user.id)
+        return
+      }
+
+      const { count, error } = await supabase
+        .from('library_entries')
+        .select('media_id', { count: 'exact', head: true })
+        .is('deleted_at', null)
+      if (error || cancelled) return
+
+      if (localCount > 0 && count > 0) {
+        setReconcile({ needed: true, localCount, accountCount: count })
+      } else {
+        setUserId(user.id)
+      }
+    })()
+
+    return () => {
+      cancelled = true
+    }
+  }, [user, resetLocal, setUserId])
+
+  // One sync engine per signed-in user. Torn down (and its listeners removed)
+  // the moment there is no user (or the first-login reconcile is still
+  // undecided), so a guest — or an undecided sign-in — never has a live
+  // engine around.
+  useEffect(() => {
+    if (!user || reconcile?.needed) {
       engineRef.current?.stop()
       engineRef.current = null
       setSyncState('idle')
@@ -275,7 +340,7 @@ export function LibraryProvider({ children }) {
     engineRef.current = engine
     engine.start()
     return () => engine.stop()
-  }, [user, outbox, applyRemoteRows, setCursor])
+  }, [user, outbox, applyRemoteRows, setCursor, reconcile])
 
   // Every local mutation nudges the debounced push.
   useEffect(() => {
@@ -283,13 +348,6 @@ export function LibraryProvider({ children }) {
   }, [pendingCount])
 
   const syncNow = useCallback(() => engineRef.current?.syncNow(), [])
-
-  /** Explicit sign-out only. Never call this for an expired session. */
-  const resetLocal = useCallback(() => {
-    outbox.clear()
-    clearAllLocal()
-    dispatch({ type: 'RESET_LOCAL' })
-  }, [outbox])
 
   const replaceAll = useCallback((library) => dispatch({ type: 'REPLACE_ALL', library }), [])
 
@@ -323,6 +381,8 @@ export function LibraryProvider({ children }) {
       syncState,
       lastSyncedAt,
       syncNow,
+      reconcile,
+      resolveReconcile,
     }),
     [
       entries,
@@ -347,6 +407,8 @@ export function LibraryProvider({ children }) {
       syncState,
       lastSyncedAt,
       syncNow,
+      reconcile,
+      resolveReconcile,
     ],
   )
 
