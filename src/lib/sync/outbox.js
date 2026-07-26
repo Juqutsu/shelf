@@ -60,3 +60,42 @@ export function splitBatches(ids, entries, tombstones) {
 
   return { upsertIds, tombstoneIds, orphanIds }
 }
+
+/**
+ * Group tombstone ids into batches that can travel as a single UPDATE.
+ *
+ * Every id in a batch shares one deletion timestamp, so one statement setting
+ * `deleted_at`/`updated_at` for the whole list is exactly equivalent to sending
+ * the same values one row at a time. That is the common case rather than a
+ * lucky one: clearing the shelf stamps every tombstone with a single timestamp,
+ * and it was that path — one serial request per id — that made the id-at-a-time
+ * loop unusable on a large shelf.
+ *
+ * Batches are capped at `chunkSize` so a single request never carries an
+ * unbounded id list. Ordering is stable: timestamps come out in the order they
+ * were first seen and ids keep their order inside a batch, which keeps a failed
+ * flush replaying in the same shape it failed in.
+ *
+ * Ids with no tombstone are skipped — `splitBatches` is what decides an id is a
+ * deletion, and this must not invent one for an id it disagrees about.
+ */
+export function groupTombstones(ids, tombstones, chunkSize = 200) {
+  const size = Math.max(1, Math.floor(chunkSize) || 1)
+  const byStamp = new Map()
+
+  for (const id of ids) {
+    const deletedAt = tombstones[id]
+    if (deletedAt == null) continue
+    const bucket = byStamp.get(deletedAt)
+    if (bucket) bucket.push(id)
+    else byStamp.set(deletedAt, [id])
+  }
+
+  const batches = []
+  for (const [deletedAt, bucket] of byStamp) {
+    for (let i = 0; i < bucket.length; i += size) {
+      batches.push({ deletedAt, ids: bucket.slice(i, i + size) })
+    }
+  }
+  return batches
+}

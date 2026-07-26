@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { createOutbox, splitBatches } from './outbox.js'
+import { createOutbox, splitBatches, groupTombstones } from './outbox.js'
 
 describe('createOutbox', () => {
   it('coalesces repeated enqueues of the same id', () => {
@@ -65,5 +65,56 @@ describe('splitBatches', () => {
     expect(out.upsertIds).toEqual([])
     expect(out.tombstoneIds).toEqual([])
     expect(out.orphanIds).toEqual(['9'])
+  })
+})
+
+describe('groupTombstones', () => {
+  it('puts a whole cleared shelf into one batch, because it shares one timestamp', () => {
+    const stamp = 1700000000000
+    const tombstones = { a: stamp, b: stamp, c: stamp }
+    expect(groupTombstones(['a', 'b', 'c'], tombstones)).toEqual([
+      { deletedAt: stamp, ids: ['a', 'b', 'c'] },
+    ])
+  })
+
+  it('keeps ids deleted at different times apart, so no row gets the wrong timestamp', () => {
+    const tombstones = { a: 1000, b: 2000, c: 1000 }
+    expect(groupTombstones(['a', 'b', 'c'], tombstones)).toEqual([
+      { deletedAt: 1000, ids: ['a', 'c'] },
+      { deletedAt: 2000, ids: ['b'] },
+    ])
+  })
+
+  it('caps a batch at the chunk size so one request never carries an unbounded list', () => {
+    const tombstones = { a: 1, b: 1, c: 1, d: 1, e: 1 }
+    expect(groupTombstones(['a', 'b', 'c', 'd', 'e'], tombstones, 2)).toEqual([
+      { deletedAt: 1, ids: ['a', 'b'] },
+      { deletedAt: 1, ids: ['c', 'd'] },
+      { deletedAt: 1, ids: ['e'] },
+    ])
+  })
+
+  it('loses no id: every input with a tombstone comes back out exactly once', () => {
+    const tombstones = {}
+    const ids = []
+    for (let i = 0; i < 300; i += 1) {
+      ids.push(String(i))
+      tombstones[i] = i < 150 ? 1000 : 2000
+    }
+    const batches = groupTombstones(ids, tombstones, 200)
+    expect(batches.flatMap((b) => b.ids).sort()).toEqual([...ids].sort())
+    expect(batches.every((b) => b.ids.every((id) => tombstones[id] === b.deletedAt))).toBe(true)
+  })
+
+  it('skips ids with no tombstone rather than inventing a deletion for them', () => {
+    expect(groupTombstones(['a', 'ghost'], { a: 1000 })).toEqual([{ deletedAt: 1000, ids: ['a'] }])
+  })
+
+  it('never emits an empty batch, even for an absurd chunk size', () => {
+    const batches = groupTombstones(['a', 'b'], { a: 1, b: 1 }, 0)
+    expect(batches).toEqual([
+      { deletedAt: 1, ids: ['a'] },
+      { deletedAt: 1, ids: ['b'] },
+    ])
   })
 })

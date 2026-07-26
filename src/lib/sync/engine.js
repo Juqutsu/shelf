@@ -1,6 +1,6 @@
 import { supabase } from '../supabase.js'
 import { entryToRow, tombstoneToRow } from './mapping.js'
-import { splitBatches } from './outbox.js'
+import { splitBatches, groupTombstones } from './outbox.js'
 
 // ---------------------------------------------------------------------------
 // Orchestration. The only file in src/lib/sync that touches the network.
@@ -116,14 +116,11 @@ export function createEngine({
       if (error) throw tagRows(error, chunk.map((item) => item.id))
     }
 
-    for (const id of tombstoneIds) {
-      const row = tombstoneToRow(id, tombstones[id], userId)
-      const { error } = await supabase
-        .from('library_entries')
-        .update({ deleted_at: row.deleted_at, updated_at: row.updated_at })
-        .eq('user_id', userId)
-        .eq('media_id', row.media_id)
-      if (error) throw tagRows(error, [id])
+    // Tombstones go up grouped by deletion timestamp rather than one id per
+    // round-trip. Clearing a 300-entry shelf stamps all 300 with one timestamp,
+    // so it becomes two requests instead of 300 sequential ones.
+    for (const batch of groupTombstones(tombstoneIds, tombstones, CHUNK)) {
+      await pushTombstones(batch)
     }
 
     // Ids in neither map can only come from a bug or a hand-edited blob. Drop
@@ -133,6 +130,48 @@ export function createEngine({
     // Remove exactly what was sent. Ids enqueued mid-flight stay queued.
     outbox.drain(snapshot)
     orphanIds.forEach((id) => rowAttempts.delete(id))
+  }
+
+  /**
+   * Send one batch of tombstones, and if the server rejects it, replay the same
+   * batch one id at a time.
+   *
+   * The replay is what keeps quarantine() honest. A rejected batch names no
+   * particular row, so tagging the error with all of its ids would count a
+   * failed attempt against every innocent tombstone in it and eventually drop
+   * them — the exact opposite of what quarantine is for. Replaying isolates the
+   * one id the server actually refuses, which is the id-at-a-time behaviour
+   * this call used to have. Replaying is safe because a rejected UPDATE applies
+   * nothing, and re-sending a fixed timestamp is idempotent.
+   *
+   * Nothing is drained here on either path: a throw leaves the entire snapshot
+   * queued for the next flush, exactly as before.
+   */
+  async function pushTombstones({ deletedAt, ids }) {
+    // mapping.js owns the ms → ISO conversion. The row's media_id is unused:
+    // the batch carries its own id list.
+    const { deleted_at, updated_at } = tombstoneToRow(ids[0], deletedAt, userId)
+    const fields = { deleted_at, updated_at }
+
+    const { error } = await supabase
+      .from('library_entries')
+      .update(fields)
+      .eq('user_id', userId)
+      .in('media_id', ids.map(String))
+    if (!error) return
+    // A one-id batch already points at a single row; replaying it would only
+    // repeat the same failing request.
+    if (ids.length === 1) throw tagRows(error, ids)
+
+    console.warn('[sync] tombstone batch rejected; retrying one id at a time', error)
+    for (const id of ids) {
+      const { error: rowError } = await supabase
+        .from('library_entries')
+        .update(fields)
+        .eq('user_id', userId)
+        .eq('media_id', String(id))
+      if (rowError) throw tagRows(rowError, [id])
+    }
   }
 
   function tagRows(error, ids) {
