@@ -68,7 +68,11 @@ function reducer(state, action) {
         addedAt: now(),
         updatedAt: now(),
       }
-      return { ...state, entries: { ...state.entries, [id]: entry } }
+      // Re-adding a previously removed id must clear its tombstone — otherwise
+      // it lingers in localStorage and in exported backups forever.
+      const nextTombstones = { ...state.tombstones }
+      delete nextTombstones[id]
+      return { ...state, entries: { ...state.entries, [id]: entry }, tombstones: nextTombstones }
     }
 
     case 'REMOVE': {
@@ -265,8 +269,8 @@ export function LibraryProvider({ children }) {
   /** Explicit sign-out only. Never call this for an expired session. */
   const resetLocal = useCallback(() => {
     outbox.clear()
-    clearAllLocal()
     dispatch({ type: 'RESET_LOCAL' })
+    clearAllLocal()
   }, [outbox])
 
   const resolveReconcile = useCallback(
@@ -281,14 +285,25 @@ export function LibraryProvider({ children }) {
         outbox.addMany(Object.keys(stateRef.current.entries))
       }
       setUserId(user.id)
-      setReconcile(null)
+      setReconcile('resolved')
     },
     [outbox, setUserId, user],
   )
 
-  // Runs once per sign-in, before the engine starts syncing.
+  // Decides, per sign-in, whether the guest shelf and the account shelf need a
+  // human decision before the sync engine is allowed to touch either one.
+  // `reconcile` is three-valued: null (undecided — engine must not run),
+  // 'resolved' (nothing to ask, or the user answered — engine may run), or
+  // { needed: true, ... } (the merge dialog is showing). This effect re-runs
+  // on every token refresh (supabase-js hands `user` a new object identity
+  // roughly hourly), so the already-reconciled guard below is what stops the
+  // dialog from reappearing on a normal, already-synced session.
   useEffect(() => {
-    if (!user || !supabase) return
+    if (!user) {
+      setReconcile(null)
+      return
+    }
+    if (!supabase) return
     let cancelled = false
 
     ;(async () => {
@@ -299,6 +314,15 @@ export function LibraryProvider({ children }) {
       if (local.userId && local.userId !== user.id) {
         resetLocal()
         setUserId(user.id)
+        setReconcile('resolved')
+        return
+      }
+
+      // Already reconciled with this account on this device. A token refresh
+      // hands us a new `user` object identity and re-runs this effect, so
+      // without this guard the dialog would reappear roughly hourly.
+      if (local.userId === user.id) {
+        setReconcile('resolved')
         return
       }
 
@@ -306,12 +330,20 @@ export function LibraryProvider({ children }) {
         .from('library_entries')
         .select('media_id', { count: 'exact', head: true })
         .is('deleted_at', null)
-      if (error || cancelled) return
+      if (cancelled) return
+      if (error) {
+        // We cannot tell whether the account has entries; merging is the safe
+        // default because the merge is last-write-wins and loses nothing, so
+        // resolve and let the engine run rather than getting stuck forever.
+        setReconcile('resolved')
+        return
+      }
 
       if (localCount > 0 && count > 0) {
         setReconcile({ needed: true, localCount, accountCount: count })
       } else {
         setUserId(user.id)
+        setReconcile('resolved')
       }
     })()
 
@@ -321,11 +353,11 @@ export function LibraryProvider({ children }) {
   }, [user, resetLocal, setUserId])
 
   // One sync engine per signed-in user. Torn down (and its listeners removed)
-  // the moment there is no user (or the first-login reconcile is still
-  // undecided), so a guest — or an undecided sign-in — never has a live
+  // the moment there is no user (or the reconcile decision isn't 'resolved'
+  // yet), so a guest — or an undecided/mid-dialog sign-in — never has a live
   // engine around.
   useEffect(() => {
-    if (!user || reconcile?.needed) {
+    if (!user || reconcile !== 'resolved') {
       engineRef.current?.stop()
       engineRef.current = null
       setSyncState('idle')
@@ -341,6 +373,11 @@ export function LibraryProvider({ children }) {
       onState: (state, extra) => {
         setSyncState(state)
         if (state === 'idle' && extra?.at) setLastSyncedAt(extra.at)
+        if (extra?.dropped?.length) {
+          sonner.error(
+            `${extra.dropped.length} change${extra.dropped.length === 1 ? '' : 's'} couldn't be saved to your account.`,
+          )
+        }
       },
     })
     engineRef.current = engine
