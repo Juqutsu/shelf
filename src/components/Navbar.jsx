@@ -43,27 +43,30 @@ export function Navbar({ view, onView, onOpenCommand }) {
     <header className="masthead sticky top-0 z-50">
       <div className="mx-auto flex max-w-[92rem] items-center gap-3 px-4 py-3 sm:gap-4 sm:px-7">
         {/* Wordmark — the bookmark glyph is the same shape as the ribbon on
-            every cover, so the mark is literally made of the product. */}
-        <button
-          onClick={() => onView('library')}
-          className="flex shrink-0 items-center gap-2.5"
-          aria-label="Go to shelf"
-        >
-          <span
-            aria-hidden
-            className="block h-7 w-[18px] bg-riso"
-            style={{ clipPath: 'polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%)' }}
-          />
-          <span className="hidden text-left sm:block">
-            <span className="fs-xwide block text-[17px] font-extrabold leading-none tracking-[-0.02em] text-ink">
+            every cover, so the mark is literally made of the product. The
+            sync stamp renders its own <button> in the error state, so it
+            must live outside this clickable wordmark rather than nested
+            inside it (invalid DOM nesting, and retry would also navigate). */}
+        <div className="flex shrink-0 items-center gap-2.5">
+          <button
+            onClick={() => onView('library')}
+            className="flex items-center gap-2.5"
+            aria-label="Go to shelf"
+          >
+            <span
+              aria-hidden
+              className="block h-7 w-[18px] bg-riso"
+              style={{ clipPath: 'polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%)' }}
+            />
+            <span className="fs-xwide hidden text-[17px] font-extrabold leading-none tracking-[-0.02em] text-ink sm:block">
               SHELF
             </span>
-            <span className="tabular mt-1 block text-[9px] uppercase tracking-[0.16em] text-ink-muted">
-              {count} {count === 1 ? 'volume' : 'volumes'}
-              <SyncStamp />
-            </span>
+          </button>
+          <span className="tabular hidden text-[9px] uppercase tracking-[0.16em] text-ink-muted sm:block">
+            {count} {count === 1 ? 'volume' : 'volumes'}
+            <SyncStamp />
           </span>
-        </button>
+        </div>
 
         <nav className="mx-auto flex items-end gap-0.5 sm:gap-2">
           {TABS.map(({ key, label, Icon }) => {
