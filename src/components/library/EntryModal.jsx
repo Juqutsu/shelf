@@ -183,6 +183,7 @@ export function EntryModal({ entry, onClose }) {
                   onChange={(e) => setNotesDraft(e.target.value)}
                   onBlur={() => notesDraft !== entry.notes && setNotes(entry.id, notesDraft)}
                   rows={3}
+                  maxLength={5000}
                   placeholder="Where you left off, the arc you loved, who to recommend it to…"
                   className="field mt-3 resize-none text-sm"
                 />
