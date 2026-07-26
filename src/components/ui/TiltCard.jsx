@@ -29,10 +29,11 @@ const SPRING_FAST = { stiffness: 320, damping: 30, mass: 0.4 }
  * Degrades to a static wrapper under `prefers-reduced-motion`, and never engages
  * for touch pointers, where there is no hover to drive it.
  *
- * @param max    peak rotation in degrees at the card's corner
- * @param lift   how far the card rises toward the viewer on hover, in px
- * @param glare  render the specular sweep
- * @param scale  hover scale, applied on top of the tilt
+ * @param max      peak rotation in degrees at the card's corner
+ * @param lift     how far the card rises toward the viewer on hover, in px
+ * @param glare    render the specular sweep
+ * @param scale    hover scale, applied on top of the tilt
+ * @param enabled  false renders a static wrapper, as under reduced motion
  */
 export function TiltCard({
   children,
@@ -41,6 +42,7 @@ export function TiltCard({
   lift = 26,
   glare = true,
   scale = 1.02,
+  enabled = true,
   ...rest
 }) {
   const ref = useRef(null)
@@ -88,7 +90,7 @@ export function TiltCard({
     py.set(0)
   }
 
-  if (reduced) {
+  if (reduced || !enabled) {
     return (
       <div ref={ref} className={cn('relative', className)} {...rest}>
         {children}

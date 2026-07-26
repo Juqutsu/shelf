@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { useLibrary } from '../../context/LibraryContext.jsx'
+import { usePrefs } from '../../context/PreferencesContext.jsx'
 import { STATUS_ORDER } from '../../lib/types.js'
 import { CoverCard } from './CoverCard.jsx'
 import { ListRow } from './ListRow.jsx'
@@ -8,6 +9,14 @@ import { StatusPills } from './StatusPills.jsx'
 import { FilterBar } from './FilterBar.jsx'
 import { EmptyState } from './EmptyState.jsx'
 import { SectionHead } from '../ui/SectionHead.jsx'
+
+// Both class strings are complete literals — Tailwind scans source text, so a
+// built-up string (e.g. a template with an interpolated column count) would
+// emit no CSS at all.
+const DENSITY_COLS = {
+  comfortable: 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6',
+  compact: 'grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-7 xl:grid-cols-8',
+}
 
 /**
  * The shelf itself. Owns the filter/sort/view state, derives the visible set,
@@ -18,6 +27,7 @@ import { SectionHead } from '../ui/SectionHead.jsx'
  */
 export function LibraryGrid({ onOpenEntry, onGoSearch }) {
   const { entries } = useLibrary()
+  const { prefs } = usePrefs()
 
   const [status, setStatus] = useState('ALL')
   const [typeFilter, setTypeFilter] = useState(null)
@@ -93,7 +103,9 @@ export function LibraryGrid({ onOpenEntry, onGoSearch }) {
       ) : view === 'grid' ? (
         // Wide row gaps: each volume carries a shelf label underneath, and the
         // label needs to sit closer to its own cover than to the next row.
-        <div className="grid grid-cols-2 gap-x-3 gap-y-7 pt-1 sm:grid-cols-3 sm:gap-x-4 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+        <div
+          className={`grid gap-x-3 gap-y-7 pt-1 sm:gap-x-4 ${DENSITY_COLS[prefs.density] ?? DENSITY_COLS.comfortable}`}
+        >
           <AnimatePresence mode="popLayout">
             {visible.map((entry) => (
               <CoverCard key={entry.id} entry={entry} onOpen={onOpenEntry} />

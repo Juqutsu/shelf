@@ -2,6 +2,7 @@ import { forwardRef } from 'react'
 import { motion } from 'framer-motion'
 import { Plus, Minus } from 'lucide-react'
 import { useLibrary } from '../../context/LibraryContext.jsx'
+import { usePrefs } from '../../context/PreferencesContext.jsx'
 import { TYPES, statusInk, statusLabel } from '../../lib/types.js'
 import { TiltCard } from '../ui/TiltCard.jsx'
 
@@ -20,6 +21,7 @@ import { TiltCard } from '../ui/TiltCard.jsx'
  */
 export const CoverCard = forwardRef(function CoverCard({ entry, onOpen }, ref) {
   const { updateProgress } = useLibrary()
+  const { prefs } = usePrefs()
 
   const ink = statusInk(entry.status)
   const total = entry.totalUnits
@@ -44,7 +46,7 @@ export const CoverCard = forwardRef(function CoverCard({ entry, onOpen }, ref) {
       transition={{ type: 'spring', stiffness: 300, damping: 28 }}
       className="group"
     >
-      <TiltCard className="w-full cursor-pointer" onClick={() => onOpen(entry)}>
+      <TiltCard className="w-full cursor-pointer" enabled={prefs.coverTilt} onClick={() => onOpen(entry)}>
         {/* The volume itself. Everything inside is clipped to the trim edge. */}
         <div className="relative aspect-[2/3] w-full overflow-hidden rounded-card bg-paper-3 shadow-vol ring-1 ring-rule/15 transition-shadow duration-300 group-hover:shadow-vol-lift">
           {entry.coverImage ? (
