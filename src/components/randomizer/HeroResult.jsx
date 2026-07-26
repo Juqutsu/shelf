@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import { Dices, BookOpen } from 'lucide-react'
 import { useLibrary } from '../../context/LibraryContext.jsx'
+import { usePrefs } from '../../context/PreferencesContext.jsx'
 import { progressVerb, unitNoun } from '../../lib/types.js'
 import { useToast } from '../ui/Toast.jsx'
 import { TypeBadge, MetaBadge, ScoreBadge } from '../ui/Badge.jsx'
@@ -13,6 +14,7 @@ import { TiltCard } from '../ui/TiltCard.jsx'
  */
 export function HeroResult({ entry, onReroll, onStarted }) {
   const { setStatus } = useLibrary()
+  const { prefs } = usePrefs()
   const toast = useToast()
 
   const start = () => {
@@ -34,7 +36,12 @@ export function HeroResult({ entry, onReroll, onStarted }) {
       </p>
 
       <div className="mt-4 flex flex-col gap-5 sm:flex-row">
-        <TiltCard className="mx-auto w-36 shrink-0 sm:mx-0" max={12} lift={18}>
+        <TiltCard
+          className="mx-auto w-36 shrink-0 sm:mx-0"
+          max={12}
+          lift={18}
+          enabled={prefs.coverTilt}
+        >
           <img
             src={entry.coverImage}
             alt=""
