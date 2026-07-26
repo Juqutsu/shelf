@@ -2,8 +2,9 @@ import { useEffect } from 'react'
 import { usePrefs } from '../../context/PreferencesContext.jsx'
 import { useToast } from '../ui/Toast.jsx'
 import { SectionHead } from '../ui/SectionHead.jsx'
-import { Segmented, BOOL_OPTIONS } from './Segmented.jsx'
+import { Segmented, BOOL_OPTIONS, SelectField } from './Segmented.jsx'
 import { SettingRow } from './SettingRow.jsx'
+import { SORT_OPTIONS } from '../../lib/types.js'
 
 const THEME_OPTIONS = [
   { value: 'light', label: 'Newsprint' },
@@ -20,6 +21,15 @@ const MOTION_OPTIONS = [
   { value: 'system', label: 'System' },
   { value: 'always', label: 'Reduced' },
 ]
+
+const VIEW_OPTIONS = [
+  { value: 'grid', label: 'Grid' },
+  { value: 'list', label: 'List' },
+]
+
+// Four options with labels this long would wrap a segmented row on mobile, so
+// sort is the one setting that uses the native control.
+const SORT_SELECT_OPTIONS = SORT_OPTIONS.map((o) => ({ value: o.key, label: o.label }))
 
 /**
  * Settings. Not a navbar tab: the four tabs are things you do, this is how
@@ -100,6 +110,50 @@ export function SettingsView() {
                 value={prefs.reduceMotion}
                 onChange={(v) => setPref('reduceMotion', v)}
                 options={MOTION_OPTIONS}
+              />
+            }
+          />
+        </div>
+      </section>
+
+      <section className="pb-4">
+        <SectionHead label="Shelf" className="mt-8" />
+        <div className="mt-2">
+          <SettingRow
+            label="Remember filters"
+            description="Keep your status, type, genre, sort and view between visits."
+            control={
+              <Segmented
+                value={prefs.rememberFilters}
+                onChange={(v) => setPref('rememberFilters', v)}
+                options={BOOL_OPTIONS}
+              />
+            }
+          />
+          <SettingRow
+            label="Start view"
+            description="Which layout the shelf opens in."
+            disabled={prefs.rememberFilters}
+            control={
+              <Segmented
+                value={prefs.defaultView}
+                onChange={(v) => setPref('defaultView', v)}
+                options={VIEW_OPTIONS}
+                disabled={prefs.rememberFilters}
+              />
+            }
+          />
+          <SettingRow
+            label="Default sort"
+            description="Which order the shelf opens in."
+            disabled={prefs.rememberFilters}
+            control={
+              <SelectField
+                label="Default sort"
+                value={prefs.defaultSort}
+                onChange={(v) => setPref('defaultSort', v)}
+                options={SORT_SELECT_OPTIONS}
+                disabled={prefs.rememberFilters}
               />
             }
           />

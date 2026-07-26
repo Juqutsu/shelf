@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { useLibrary } from '../../context/LibraryContext.jsx'
 import { usePrefs } from '../../context/PreferencesContext.jsx'
@@ -27,13 +27,16 @@ const DENSITY_COLS = {
  */
 export function LibraryGrid({ onOpenEntry, onGoSearch }) {
   const { entries } = useLibrary()
-  const { prefs } = usePrefs()
+  const { prefs, setPref } = usePrefs()
 
-  const [status, setStatus] = useState('ALL')
-  const [typeFilter, setTypeFilter] = useState(null)
-  const [genre, setGenre] = useState(null)
-  const [sort, setSort] = useState('updated')
-  const [view, setView] = useState('grid')
+  // Remembered state wins over both defaults; see the note on the settings page.
+  const seed = prefs.rememberFilters && prefs.lastFilters ? prefs.lastFilters : null
+
+  const [status, setStatus] = useState(seed?.status ?? 'ALL')
+  const [typeFilter, setTypeFilter] = useState(seed?.typeFilter ?? null)
+  const [genre, setGenre] = useState(seed?.genre ?? null)
+  const [sort, setSort] = useState(seed?.sort ?? prefs.defaultSort)
+  const [view, setView] = useState(seed?.view ?? prefs.defaultView)
 
   // Per-status counts for the tabs. These respect the type/genre filters so the
   // numbers always match what the tab would actually show.
@@ -75,6 +78,14 @@ export function LibraryGrid({ onOpenEntry, onGoSearch }) {
       }
     })
   }, [entries, status, typeFilter, genre, sort])
+
+  // Persist whenever the shelf's own controls change. Guarded on the pref so
+  // turning remembering off freezes the stored value instead of tracking it.
+  const { rememberFilters } = prefs
+  useEffect(() => {
+    if (!rememberFilters) return
+    setPref('lastFilters', { status, typeFilter, genre, sort, view })
+  }, [rememberFilters, status, typeFilter, genre, sort, view, setPref])
 
   if (entries.length === 0) {
     return <EmptyState variant="library" onAction={onGoSearch} />
