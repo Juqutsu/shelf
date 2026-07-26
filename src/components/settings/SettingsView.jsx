@@ -7,6 +7,7 @@ import { useToast } from '../ui/Toast.jsx'
 import { SectionHead } from '../ui/SectionHead.jsx'
 import { Segmented, BOOL_OPTIONS, SelectField } from './Segmented.jsx'
 import { SettingRow } from './SettingRow.jsx'
+import { DangerZone } from './DangerZone.jsx'
 import { SORT_OPTIONS } from '../../lib/types.js'
 
 const THEME_OPTIONS = [
@@ -266,6 +267,8 @@ export function SettingsView() {
           className="hidden"
         />
       </section>
+
+      <DangerZone />
     </div>
   )
 }
