@@ -74,5 +74,3 @@ export function usePrefs() {
   if (!ctx) throw new Error('usePrefs must be used within a PreferencesProvider')
   return ctx
 }
-
-export { defaultPrefs }
