@@ -139,28 +139,30 @@ export function DetailModal({ media, onClose }) {
               </Dialog.Close>
             </div>
 
-            <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-6 sm:px-7">
-              {/* Jacket header — cover overlapping the banner */}
-              <div className="-mt-16 flex gap-4 sm:-mt-20 sm:gap-5">
-                <img
-                  src={detail.coverImage?.extraLarge || detail.coverImage?.large}
-                  alt=""
-                  className="w-[104px] shrink-0 object-cover shadow-vol-lift ring-1 ring-rule/20 sm:w-[124px]"
-                />
-                <div className="min-w-0 flex-1 self-end pb-1">
-                  <Dialog.Title className="fs-wide text-[22px] font-extrabold leading-[1.05] tracking-[-0.025em] text-ink sm:text-[27px]">
-                    {bestTitle(detail.title)}
-                  </Dialog.Title>
-                  <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                    <TypeBadge typeKey={typeKey} />
-                    {fmt && <MetaBadge>{fmt}</MetaBadge>}
-                    {year && <MetaBadge>{year}</MetaBadge>}
-                    {detail.status && <MetaBadge>{prettyStatus(detail.status)}</MetaBadge>}
-                    <ScoreBadge score={detail.averageScore} />
-                  </div>
+            {/* Jacket header — cover overlapping the banner.
+                Lives outside the scroll container on purpose: a scrolling box
+                clips both axes, so the pulled-up cover would lose its top. */}
+            <div className="relative z-10 -mt-16 flex shrink-0 gap-4 px-5 sm:-mt-20 sm:gap-5 sm:px-7">
+              <img
+                src={detail.coverImage?.extraLarge || detail.coverImage?.large}
+                alt=""
+                className="w-[104px] shrink-0 object-cover shadow-vol-lift ring-1 ring-rule/20 sm:w-[124px]"
+              />
+              <div className="min-w-0 flex-1 self-end pb-1">
+                <Dialog.Title className="fs-wide text-[22px] font-extrabold leading-[1.05] tracking-[-0.025em] text-ink sm:text-[27px]">
+                  {bestTitle(detail.title)}
+                </Dialog.Title>
+                <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                  <TypeBadge typeKey={typeKey} />
+                  {fmt && <MetaBadge>{fmt}</MetaBadge>}
+                  {year && <MetaBadge>{year}</MetaBadge>}
+                  {detail.status && <MetaBadge>{prettyStatus(detail.status)}</MetaBadge>}
+                  <ScoreBadge score={detail.averageScore} />
                 </div>
               </div>
+            </div>
 
+            <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-6 sm:px-7">
               <p className="tabular mt-4 text-[11px] uppercase tracking-[0.12em] text-ink-muted">
                 {total
                   ? `${total} ${unitNoun(typeKey, total !== 1)}`
