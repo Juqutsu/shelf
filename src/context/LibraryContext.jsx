@@ -291,12 +291,39 @@ export function LibraryProvider({ children }) {
   const setCursor = useCallback((cursor) => dispatch({ type: 'SET_CURSOR', cursor }), [])
   const setUserId = useCallback((userId) => dispatch({ type: 'SET_USER_ID', userId }), [])
 
-  /** Explicit sign-out only. Never call this for an expired session. */
+  /**
+   * Wipe the local mirror down to an empty library — entries, tombstones,
+   * cursor and `userId` all go.
+   *
+   * Dropping `userId` is what makes this safe for an explicit sign-out and
+   * unsafe for anything that leaves the session running: while a user is
+   * signed in, a mirror with `userId: null` is indistinguishable from a guest
+   * shelf, and the reconcile effect below will offer a merge dialog the next
+   * time it runs. Any caller that resets while still signed in must therefore
+   * re-stamp the mirror in the same batch — see `resetDevice`, and the
+   * "somebody else's mirror" branch of the reconcile effect. Never call this
+   * for an expired session.
+   */
   const resetLocal = useCallback(() => {
     outbox.clear()
     dispatch({ type: 'RESET_LOCAL' })
     clearAllLocal()
   }, [outbox])
+
+  /**
+   * "Reset this device": throw away the local copy and let the account restore
+   * it. Signed out this is exactly `resetLocal`. Signed in, the mirror is
+   * immediately re-stamped as belonging to this account, because the session —
+   * and with it the sync engine — keeps running: the engine repopulates
+   * `entries` from a full pull, and a mirror holding entries under a null
+   * `userId` is precisely the state the reconcile effect reads as "a guest
+   * shelf meeting an account shelf". Both dispatches land in one React batch,
+   * so no render ever observes the un-stamped mirror.
+   */
+  const resetDevice = useCallback(() => {
+    resetLocal()
+    if (user) setUserId(user.id)
+  }, [resetLocal, setUserId, user])
 
   const resolveReconcile = useCallback(
     (choice) => {
@@ -446,6 +473,7 @@ export function LibraryProvider({ children }) {
       setCursor,
       setUserId,
       resetLocal,
+      resetDevice,
       replaceAll,
       syncState,
       lastSyncedAt,
@@ -473,6 +501,7 @@ export function LibraryProvider({ children }) {
       setCursor,
       setUserId,
       resetLocal,
+      resetDevice,
       replaceAll,
       syncState,
       lastSyncedAt,

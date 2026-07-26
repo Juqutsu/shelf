@@ -20,7 +20,7 @@ const DANGER =
  */
 export function DangerZone() {
   const { user } = useAuth()
-  const { clearShelf, resetLocal, pendingCount, count } = useLibrary()
+  const { clearShelf, resetDevice, pendingCount, count } = useLibrary()
   const toast = useToast()
   const [clearOpen, setClearOpen] = useState(false)
   const [resetOpen, setResetOpen] = useState(false)
@@ -39,7 +39,9 @@ export function DangerZone() {
   }
 
   const handleReset = () => {
-    resetLocal()
+    // resetDevice, not resetLocal: this runs with the session still live, and
+    // the context has to keep the mirror stamped with the account it belongs to.
+    resetDevice()
     setResetOpen(false)
     toast(user ? 'Device reset. Your account will restore your shelf.' : 'Device reset.', 'info')
   }
