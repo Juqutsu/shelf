@@ -777,8 +777,15 @@ export function mergeEntry({ local, localTombstoneAt }, remote) {
     return { entry: null, tombstone: localTombstoneAt, needsPush: true }
   }
 
-  // Exact tie on a live row: keep whatever is here. Deterministic, and the two
-  // versions are the same age anyway.
+  // Exact tie. A tombstone still wins — symmetrically with the remote-tombstone
+  // case above. Without this, a local delete racing a remote edit at the same
+  // millisecond is silently undone, and which side wins depends on which device
+  // pulled first. needsPush, because the server still holds the live row.
+  if (!local && localTombstoneAt != null) {
+    return { entry: null, tombstone: localTombstoneAt, needsPush: true }
+  }
+
+  // Otherwise keep what is here: the two versions are the same age anyway.
   return { entry: local ?? remote.entry, tombstone: null, needsPush: false }
 }
 

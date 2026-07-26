@@ -297,7 +297,14 @@ mergeEntry(local, remote) → { entry | null, needsPush: boolean }
 | no local | take remote |
 | `remote.updatedAt > local.updatedAt` | take remote |
 | `local.updatedAt > remote.updatedAt` | keep local, **`needsPush`** |
-| equal | keep local, no push (deterministic tie-break) |
+| equal, and the local side is a tombstone | stay deleted, **`needsPush`** |
+| equal otherwise | keep local, no push (deterministic tie-break) |
+
+**Ties resolve to "deleted" in both directions.** A remote tombstone beats an equally-timed local
+edit, and a local tombstone beats an equally-timed remote edit. The rule has to be symmetric: if
+only one direction honoured it, the outcome of a same-millisecond race would depend on which
+device happened to pull first. Deleted is the recoverable side of that coin — the entry can
+always be re-added, whereas a resurrected entry looks like the app ignoring a deliberate action.
 
 **`needsPush` is load-bearing.** When local wins a merge, the server still holds the older row.
 If that entry is not re-enqueued, the two devices disagree forever and nothing ever repairs it.
