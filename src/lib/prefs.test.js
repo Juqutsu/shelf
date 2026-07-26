@@ -8,7 +8,10 @@ import {
 } from './prefs.js'
 
 beforeEach(() => localStorage.clear())
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
 
 describe('defaultPrefs', () => {
   it('is a complete v1 shape', () => {
@@ -80,8 +83,22 @@ describe('savePrefs', () => {
   })
 
   it('returns false instead of throwing when storage rejects the write', () => {
-    vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
-      throw new Error('QuotaExceededError')
+    // `vi.spyOn(localStorage, 'setItem')` only works when `localStorage` is a
+    // plain object (e.g. the MemoryStorage shim from vitest.setup.js). When
+    // jsdom's real, Proxy-backed `Storage` is in play, defining an own
+    // property on the instance is invisible to the proxy's internal slots,
+    // so the spy's throwing implementation never actually fires. Stubbing
+    // the whole global instead works under both storage implementations,
+    // since `prefs.js` resolves `localStorage` at call time.
+    vi.stubGlobal('localStorage', {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error('QuotaExceededError')
+      },
+      removeItem: () => {},
+      clear: () => {},
+      key: () => null,
+      length: 0,
     })
     vi.spyOn(console, 'error').mockImplementation(() => {})
     expect(savePrefs(defaultPrefs())).toBe(false)
