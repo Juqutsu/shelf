@@ -7,5 +7,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.js'],
+    // Repairs localStorage under Node 25, whose inert built-in WebStorage global
+    // shadows jsdom's. See the comment in vitest.setup.js.
+    setupFiles: ['./vitest.setup.js'],
   },
 })
