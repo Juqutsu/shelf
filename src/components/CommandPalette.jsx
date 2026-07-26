@@ -10,6 +10,7 @@ import {
   Download,
   Plus,
   CornerDownLeft,
+  Settings,
 } from 'lucide-react'
 import { useLibrary } from '../context/LibraryContext.jsx'
 import { usePrefs } from '../context/PreferencesContext.jsx'
@@ -176,6 +177,9 @@ export function CommandPalette({ open, onOpenChange, onOpenEntry, onView, onSear
           </Command.Item>
           <Command.Item value="stats reading" onSelect={run(() => onView('stats'))} className={item}>
             <BarChart3 className="h-4 w-4" /> Stats
+          </Command.Item>
+          <Command.Item value="settings preferences options" onSelect={run(() => onView('settings'))} className={item}>
+            <Settings className="h-4 w-4" /> Settings
           </Command.Item>
         </Command.Group>
 

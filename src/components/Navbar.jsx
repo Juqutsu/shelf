@@ -124,7 +124,11 @@ export function Navbar({ view, onView, onOpenCommand }) {
             </motion.span>
           </button>
 
-          <AccountMenu fileRef={fileRef} onImportClick={() => fileRef.current?.click()} />
+          <AccountMenu
+            fileRef={fileRef}
+            onImportClick={() => fileRef.current?.click()}
+            onOpenSettings={() => onView('settings')}
+          />
 
           <input
             ref={fileRef}

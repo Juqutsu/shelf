@@ -10,6 +10,7 @@ import { LibraryGrid } from './components/library/LibraryGrid.jsx'
 import { EntryModal } from './components/library/EntryModal.jsx'
 import { RandomizerView } from './components/randomizer/RandomizerView.jsx'
 import { StatsDashboard } from './components/stats/StatsDashboard.jsx'
+import { SettingsView } from './components/settings/SettingsView.jsx'
 import { MergeDialog } from './components/account/MergeDialog.jsx'
 import { useLibrary } from './context/LibraryContext.jsx'
 
@@ -58,6 +59,8 @@ export default function App() {
               {view === 'randomizer' && <RandomizerView />}
 
               {view === 'stats' && <StatsDashboard />}
+
+              {view === 'settings' && <SettingsView />}
             </motion.div>
           </AnimatePresence>
         </main>
