@@ -1,7 +1,7 @@
 # Settings — Design
 
 **Date:** 2026-07-26
-**Status:** Approved
+**Status:** Implemented — commits `2c23e82..37b749c`. See §12 for deviations and open verification.
 **Supersedes:** nothing. Extends `2026-07-25-supabase-accounts-sync-design.md`, which introduced
 accounts, the local mirror `shelf.library.v1` and the sync engine. This design deliberately does
 not touch any of them.
@@ -301,3 +301,59 @@ gets tests.
 **Absorbing `ThemeContext` touches every consumer at once.** The change is mechanical
 (`useTheme()` → `usePrefs()`), but it is broad. It should land as its own step, before any settings
 UI exists, so a regression there is unambiguous.
+
+---
+
+## 12. As built — deviations and open verification
+
+Recorded after implementation. The design above stands as written except where noted here.
+
+### Deviations from the design
+
+**§6 needed a change the design did not foresee.** *Reset this device* was specified as simply calling the
+existing `resetLocal()`. That turned out to be wrong while signed in: `resetLocal` dispatches `RESET_LOCAL`,
+which returns `emptyLibrary()` and therefore sets `userId: null`, and nothing afterwards repairs it — the
+reconcile effect's dependencies never change. The sync engine then repopulates `entries` from a `cursor:
+null` pull, leaving a mirror that has entries but no owner. On the next reload or Supabase token refresh
+(roughly hourly) both reconcile guards fall through and a merge dialog appears out of nowhere. The fix is
+`resetDevice()` on the library context, which pairs `resetLocal()` with `setUserId(user.id)` when signed in
+— the same pairing the "somebody else's mirror" branch already used. `resetLocal` keeps its original
+sign-out-only contract.
+
+**The sync engine needed batching.** §6 argued for a bulk `clearShelf()` so one user intent costs one
+dispatch and one localStorage write. It did not look past the client: the engine pushed tombstones one
+`UPDATE` per id in a serial loop, which was fine when single deletions were the only source. Clearing a
+300-entry shelf would have meant ~300 serial requests with `syncNow` inert throughout, and a single failure
+would have thrown before the outbox drained — restarting the whole loop. Tombstones are now pushed in
+batches, with a per-id replay on batch rejection so `quarantine()` keeps its precision.
+
+**§5's Account & data block lists "sign in/out"; the page has neither button.** Guests get a line pointing
+at the account menu, and sign-out stayed in the `…` menu — which the same section also specifies. The block
+table was simply looser than the surrounding prose. Left as built.
+
+**Title language stayed cut**, as §2 decided. No part of it was implemented.
+
+### Open verification — for a human with credentials
+
+The **entire signed-in path is unverified by execution**. No Supabase test credentials were available to any
+implementer or reviewer, and the `deviceB.mjs` script from the earlier sync work is not in the repository.
+Static review found — and fixed — one real defect in this region, so it should not be treated as merely
+unobserved. Still unconfirmed end to end:
+
+1. a live `clearShelf()` actually pushing `deleted_at` to Supabase;
+2. a second device's next pull removing those entries;
+3. a second device pushing a stale, older version of a cleared entry **not** resurrecting it (covered only as
+   a `mergeLibrary` unit test, not over the wire);
+4. *Reset this device* while signed in actually re-hydrating the shelf from the account on the next sync;
+5. the signed-in copy of the Account row ("Signed in as …", Sync now, a non-zero `pendingCount`).
+
+### Pre-existing issues found while building this, deliberately not fixed here
+
+- `border-rule/12`, `bg-rule/12`, `/18`, `/22` appear in `AccountMenu`, `EntryModal`, `ListRow`,
+  `DetailModal`, `SearchBar`, `HeroResult` and `StatusMenu`. Tailwind 3.4's opacity modifiers step by 5, so
+  none of these emit any CSS and every one silently falls back to Preflight's grey. This design fixed only
+  its own instance, in `SettingRow`.
+- The engine's tombstone path lacks the defensive `try/catch` its upsert path has, so a corrupt (`NaN`)
+  timestamp throws a `RangeError` that stalls every later flush under backoff.
+- `quarantine()` runs before the offline check, so offline attempts charge against an id's retry budget.
+- `src/lib/sync/engine.js` has no test file of its own; the batching fix is covered through its pure helper.
