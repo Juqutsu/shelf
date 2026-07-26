@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase, isSupabaseConfigured } from '../lib/supabase.js'
 
 // ---------------------------------------------------------------------------
@@ -16,6 +16,9 @@ const AuthContext = createContext(null)
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
   const [status, setStatus] = useState(isSupabaseConfigured() ? 'loading' : 'signed-out')
+  // supabase-js emits SIGNED_OUT both for an explicit signOut() call and for a
+  // rejected refresh token, so this flag is the only way to tell them apart.
+  const userInitiatedSignOut = useRef(false)
 
   useEffect(() => {
     if (!supabase) return
@@ -29,9 +32,14 @@ export function AuthProvider({ children }) {
     // coming back, silent token refreshes, and sign-out all arrive here.
     const { data: sub } = supabase.auth.onAuthStateChange((event, next) => {
       setSession(next ?? null)
-      if (event === 'SIGNED_OUT') setStatus('signed-out')
-      else if (next) setStatus('signed-in')
-      else setStatus('expired')
+      if (event === 'SIGNED_OUT') {
+        setStatus(userInitiatedSignOut.current ? 'signed-out' : 'expired')
+        userInitiatedSignOut.current = false
+      } else if (next) {
+        setStatus('signed-in')
+      } else {
+        setStatus('expired')
+      }
     })
 
     return () => sub.subscription.unsubscribe()
@@ -58,6 +66,7 @@ export function AuthProvider({ children }) {
 
   const signOut = useCallback(async () => {
     if (!supabase) return
+    userInitiatedSignOut.current = true
     const { error } = await supabase.auth.signOut()
     if (error) throw error
   }, [])
