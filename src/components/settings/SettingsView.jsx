@@ -1,5 +1,8 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
+import { Download, Upload, RefreshCw, LogIn } from 'lucide-react'
 import { usePrefs } from '../../context/PreferencesContext.jsx'
+import { useAuth } from '../../context/AuthContext.jsx'
+import { useLibrary } from '../../context/LibraryContext.jsx'
 import { useToast } from '../ui/Toast.jsx'
 import { SectionHead } from '../ui/SectionHead.jsx'
 import { Segmented, BOOL_OPTIONS, SelectField } from './Segmented.jsx'
@@ -31,6 +34,10 @@ const VIEW_OPTIONS = [
 // sort is the one setting that uses the native control.
 const SORT_SELECT_OPTIONS = SORT_OPTIONS.map((o) => ({ value: o.key, label: o.label }))
 
+const ACTION =
+  'fs-narrow inline-flex items-center gap-2 border border-rule/20 px-3 py-2 text-[12px] ' +
+  'font-bold uppercase tracking-[0.08em] text-ink transition hover:bg-rule/[0.07]'
+
 /**
  * Settings. Not a navbar tab: the four tabs are things you do, this is how
  * they behave. The header follows Discover — eyebrow, uppercase headline,
@@ -39,7 +46,10 @@ const SORT_SELECT_OPTIONS = SORT_OPTIONS.map((o) => ({ value: o.key, label: o.la
  */
 export function SettingsView() {
   const { prefs, setPref, persistOk } = usePrefs()
+  const { user } = useAuth()
+  const { exportLibrary, importLibrary, syncNow, pendingCount } = useLibrary()
   const toast = useToast()
+  const fileRef = useRef(null)
 
   // A setting that silently failed to save is worse than one that refused to
   // change: the control shows the new value and the next reload undoes it.
@@ -48,6 +58,19 @@ export function SettingsView() {
       toast("Couldn't save your settings on this device. They'll reset on reload.", 'error')
     }
   }, [persistOk, toast])
+
+  const handleImport = async (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    try {
+      const n = await importLibrary(file)
+      toast(`Imported ${n} titles`, 'success')
+    } catch (err) {
+      toast(err.message || "That file isn't a Shelf backup", 'error')
+    } finally {
+      e.target.value = '' // allow re-importing the same file
+    }
+  }
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -186,6 +209,62 @@ export function SettingsView() {
             }
           />
         </div>
+      </section>
+
+      <section className="pb-4">
+        <SectionHead label="Account & data" className="mt-8" />
+        <div className="mt-2">
+          <SettingRow
+            label="Account"
+            description={
+              user
+                ? `Signed in as ${user.email}. Your shelf syncs across your devices.`
+                : 'Not signed in. Your shelf lives on this device only.'
+            }
+            control={
+              user ? (
+                <button onClick={() => syncNow()} className={ACTION}>
+                  <RefreshCw className="h-4 w-4" /> Sync now
+                </button>
+              ) : (
+                <span className="fs-narrow text-[12px] uppercase tracking-[0.08em] text-ink-muted">
+                  <LogIn className="mr-1.5 inline h-4 w-4" /> Use the account menu to sign in
+                </span>
+              )
+            }
+          />
+          <SettingRow
+            label="Backup"
+            description={
+              pendingCount > 0
+                ? `${pendingCount} change${pendingCount === 1 ? '' : 's'} not yet uploaded.`
+                : 'Download your shelf as a file, or restore one you saved earlier.'
+            }
+            control={
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => {
+                    exportLibrary()
+                    toast('Backup saved to your downloads', 'success')
+                  }}
+                  className={ACTION}
+                >
+                  <Download className="h-4 w-4" /> Export
+                </button>
+                <button onClick={() => fileRef.current?.click()} className={ACTION}>
+                  <Upload className="h-4 w-4" /> Import
+                </button>
+              </div>
+            }
+          />
+        </div>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="application/json,.json"
+          onChange={handleImport}
+          className="hidden"
+        />
       </section>
     </div>
   )

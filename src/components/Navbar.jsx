@@ -1,9 +1,7 @@
-import { useRef } from 'react'
 import { motion } from 'framer-motion'
 import { Library, Search, Dices, BarChart3, Moon, Sun } from 'lucide-react'
 import { useLibrary } from '../context/LibraryContext.jsx'
 import { usePrefs } from '../context/PreferencesContext.jsx'
-import { useToast } from './ui/Toast.jsx'
 import { AccountMenu } from './account/AccountMenu.jsx'
 import { SyncStamp } from './account/SyncStamp.jsx'
 
@@ -21,23 +19,8 @@ const TABS = [
  * every section below it, so one device carries navigation and structure.
  */
 export function Navbar({ view, onView, onOpenCommand }) {
-  const { importLibrary, count } = useLibrary()
+  const { count } = useLibrary()
   const { resolvedTheme, toggleTheme } = usePrefs()
-  const toast = useToast()
-  const fileRef = useRef(null)
-
-  const handleImport = async (e) => {
-    const file = e.target.files?.[0]
-    if (!file) return
-    try {
-      const n = await importLibrary(file)
-      toast(`Imported ${n} titles`, 'success')
-    } catch (err) {
-      toast(err.message || "That file isn't a Shelf backup", 'error')
-    } finally {
-      e.target.value = '' // allow re-importing the same file
-    }
-  }
 
   return (
     <header className="masthead sticky top-0 z-50">
@@ -124,19 +107,7 @@ export function Navbar({ view, onView, onOpenCommand }) {
             </motion.span>
           </button>
 
-          <AccountMenu
-            fileRef={fileRef}
-            onImportClick={() => fileRef.current?.click()}
-            onOpenSettings={() => onView('settings')}
-          />
-
-          <input
-            ref={fileRef}
-            type="file"
-            accept="application/json,.json"
-            onChange={handleImport}
-            className="hidden"
-          />
+          <AccountMenu onOpenSettings={() => onView('settings')} />
         </div>
       </div>
     </header>

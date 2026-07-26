@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import { MoreHorizontal, Download, Upload, LogOut, RefreshCw, LogIn, Settings } from 'lucide-react'
+import { MoreHorizontal, Download, LogOut, RefreshCw, LogIn, Settings } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { useLibrary } from '../../context/LibraryContext.jsx'
 import { useToast } from '../ui/Toast.jsx'
@@ -10,7 +10,7 @@ const ITEM =
   'flex cursor-pointer select-none items-center gap-2.5 px-2.5 py-2 text-sm text-ink-muted ' +
   'outline-none data-[highlighted]:bg-rule/[0.08] data-[highlighted]:text-ink'
 
-export function AccountMenu({ fileRef, onImportClick, onOpenSettings }) {
+export function AccountMenu({ onOpenSettings }) {
   const { user, signOut } = useAuth()
   const { exportLibrary, resetLocal, pendingCount, syncNow } = useLibrary()
   const toast = useToast()
@@ -79,9 +79,6 @@ export function AccountMenu({ fileRef, onImportClick, onOpenSettings }) {
               }}
             >
               <Download className="h-4 w-4" /> Export backup
-            </DropdownMenu.Item>
-            <DropdownMenu.Item className={ITEM} onSelect={onImportClick}>
-              <Upload className="h-4 w-4" /> Import backup
             </DropdownMenu.Item>
 
             {user && (
