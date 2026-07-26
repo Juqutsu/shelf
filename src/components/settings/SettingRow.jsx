@@ -10,7 +10,11 @@ export function SettingRow({ label, description, control, disabled = false }) {
     <div
       className={cn(
         'flex flex-wrap items-center justify-between gap-x-6 gap-y-3',
-        'border-b border-rule/12 py-4 last:border-b-0',
+        // /10, not /12: Tailwind's opacity scale has no 12, so the class was
+        // never generated and the divider fell back to Preflight's grey. /10 is
+        // the nearest real step and keeps a row divider lighter than the
+        // section rule (/15) and the control borders (/20).
+        'border-b border-rule/10 py-4 last:border-b-0',
       )}
     >
       <div className="min-w-[12rem] flex-1">
