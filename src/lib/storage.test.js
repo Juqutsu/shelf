@@ -6,6 +6,7 @@ import {
   loadOutbox,
   saveOutbox,
   clearAllLocal,
+  importLibraryFile,
   STORAGE_KEY,
   OUTBOX_KEY,
 } from './storage.js'
@@ -85,5 +86,22 @@ describe('clearAllLocal', () => {
     clearAllLocal()
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull()
     expect(localStorage.getItem(OUTBOX_KEY)).toBeNull()
+  })
+})
+
+describe('importLibraryFile', () => {
+  it('strips userId and cursor from an imported backup', async () => {
+    const backup = {
+      version: 2,
+      entries: { 1: { id: 1, title: 'Berserk' } },
+      tombstones: {},
+      cursor: '2026-07-25T10:00:00Z',
+      userId: 'someone-elses-account',
+    }
+    const file = new File([JSON.stringify(backup)], 'b.json', { type: 'application/json' })
+    const lib = await importLibraryFile(file)
+    expect(lib.userId).toBeNull()
+    expect(lib.cursor).toBeNull()
+    expect(lib.entries[1].title).toBe('Berserk')
   })
 })

@@ -123,7 +123,11 @@ export function importLibraryFile(file) {
         if (!data || typeof data.entries !== 'object' || data.entries === null) {
           throw new Error('File does not look like a Shelf backup (missing entries).')
         }
-        resolve(migrate(data))
+        const lib = migrate(data)
+        // A backup is a set of entries, not a device identity. Carrying its
+        // userId would make the next reconcile treat this as somebody else's
+        // mirror and wipe it; carrying its cursor would skip rows on pull.
+        resolve({ ...lib, userId: null, cursor: null })
       } catch (err) {
         reject(new Error('Could not read backup: ' + err.message))
       }
