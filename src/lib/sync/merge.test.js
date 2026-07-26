@@ -66,6 +66,13 @@ describe('mergeEntry — live remote', () => {
     expect(r.tombstone).toBe(T3)
     expect(r.needsPush).toBe(true)
   })
+
+  it('keeps a local tombstone on an exact tie and pushes the delete', () => {
+    const r = mergeEntry({ localTombstoneAt: T2 }, liveRemote(T2))
+    expect(r.entry).toBeNull()
+    expect(r.tombstone).toBe(T2)
+    expect(r.needsPush).toBe(true)
+  })
 })
 
 describe('mergeEntry — tombstone remote', () => {
@@ -93,6 +100,13 @@ describe('mergeEntry — tombstone remote', () => {
     const r = mergeEntry({ local: entry(T3, { progress: 4 }) }, deadRemote(T2))
     expect(r.entry.progress).toBe(4)
     expect(r.tombstone).toBeNull()
+    expect(r.needsPush).toBe(true)
+  })
+
+  it('keeps the newer local tombstone when both sides are tombstones', () => {
+    const r = mergeEntry({ localTombstoneAt: T3 }, deadRemote(T2))
+    expect(r.entry).toBeNull()
+    expect(r.tombstone).toBe(T3)
     expect(r.needsPush).toBe(true)
   })
 })
