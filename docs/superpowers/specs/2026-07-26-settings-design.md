@@ -356,9 +356,17 @@ which only catches up in an effect — a synchronous call would pull with the pr
 nothing. Verified by sampling the entry count every 150 ms after confirming: `0,2,2,2,…`, so the shelf
 empties and refills without a reload.
 
-Still not exercised: the **OAuth and magic-link sign-in round-trips**. The verification injected a session
-obtained through a password grant, because the sign-in dialog offers only Google, Discord and a magic
-link. That covers everything signed-in behaviour depends on, but not the act of signing in itself.
+The automated verification injected a session obtained through a password grant, because the sign-in
+dialog offers only Google, Discord and a magic link — so it covered everything signed-in behaviour
+depends on, but not the act of signing in itself.
+
+**Signing in was then confirmed manually by the owner on 2026-07-26: Google and Discord both complete
+the round-trip.** A first Discord attempt appeared to fail only because the dev server was not running,
+so the callback — which did carry a valid token in the URL hash — had nothing to land on. Nothing in the
+app distinguishes the two providers: `signInWithProvider` passes the provider string straight through
+with identical options.
+
+Still not exercised: the **magic-link** flow.
 
 ### Pre-existing issues found while building this, deliberately not fixed here
 
