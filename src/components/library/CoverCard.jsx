@@ -105,7 +105,7 @@ export const CoverCard = forwardRef(function CoverCard({ entry, onOpen }, ref) {
                 {total ? <span className="text-ink-muted">/{total}</span> : null}
               </span>
               <span
-                className="fs-narrow shrink-0 text-[9px] font-bold uppercase leading-none tracking-[0.14em]"
+                className="fs-narrow ink-shift shrink-0 text-[9px] font-bold uppercase leading-none tracking-[0.14em]"
                 style={{ color: ink }}
               >
                 {statusLabel(entry.status, entry.type)}
@@ -115,7 +115,7 @@ export const CoverCard = forwardRef(function CoverCard({ entry, onOpen }, ref) {
             {total ? (
               <div className="mt-1.5 h-[3px] w-full bg-rule/15">
                 <div
-                  className="h-full transition-[width] duration-500 ease-out"
+                  className="h-full transition-[width,background-color] duration-500 ease-out"
                   style={{ width: `${pct}%`, backgroundColor: ink }}
                 />
               </div>

@@ -35,7 +35,7 @@ export const ListRow = forwardRef(function ListRow({ entry, onOpen }, ref) {
       onClick={() => onOpen(entry)}
       className="group relative flex cursor-pointer items-center gap-3 border border-rule/12 bg-paper-2 p-2.5 pl-4 transition-colors hover:border-rule/25 sm:gap-4 sm:p-3 sm:pl-5"
     >
-      <span aria-hidden className="absolute inset-y-0 left-0 w-[3px]" style={{ backgroundColor: ink }} />
+      <span aria-hidden className="ink-shift absolute inset-y-0 left-0 w-[3px]" style={{ backgroundColor: ink }} />
 
       {entry.coverImage ? (
         <img
@@ -55,7 +55,7 @@ export const ListRow = forwardRef(function ListRow({ entry, onOpen }, ref) {
         <div className="mt-1.5 flex flex-wrap items-center gap-2">
           <TypeBadge typeKey={entry.type} />
           <span
-            className="fs-narrow text-[10px] font-bold uppercase tracking-[0.12em]"
+            className="fs-narrow ink-shift text-[10px] font-bold uppercase tracking-[0.12em]"
             style={{ color: ink }}
           >
             {statusLabel(entry.status, entry.type)}

@@ -82,7 +82,7 @@ export function EntryModal({ entryId, onClose }) {
             {/* Header: the volume's own status ink runs across the top as a
                 printed band, so the sheet is colour-coded to its state. */}
             <div className="relative shrink-0 border-b border-rule/12 px-5 py-4 sm:px-6">
-              <span aria-hidden className="absolute inset-x-0 top-0 h-[3px]" style={{ backgroundColor: ink }} />
+              <span aria-hidden className="ink-shift absolute inset-x-0 top-0 h-[3px]" style={{ backgroundColor: ink }} />
               <div className="flex gap-4">
                 {entry.coverImage ? (
                   <img
