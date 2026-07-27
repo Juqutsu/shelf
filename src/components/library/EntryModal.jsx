@@ -18,12 +18,26 @@ import { SectionHead } from '../ui/SectionHead.jsx'
  * sheet. Notes commit on blur rather than per keystroke, so typing doesn't write
  * to storage on every character.
  */
-export function EntryModal({ entry, onClose }) {
-  const { updateProgress, setStatus, setScore, setNotes, removeEntry } = useLibrary()
+export function EntryModal({ entryId, onClose }) {
+  const { getEntry, updateProgress, setStatus, setScore, setNotes, removeEntry } = useLibrary()
   const toast = useToast()
+  // Read through the store on every render rather than taking a prop: the sheet
+  // has to show a score the moment it is clicked, and a status the moment the
+  // shelf reclassifies the title under it.
+  const entry = getEntry(entryId)
   const [notesDraft, setNotesDraft] = useState(entry?.notes || '')
 
-  useEffect(() => setNotesDraft(entry?.notes || ''), [entry?.id])
+  // Keyed on the id, never on the entry object. The sheet now re-renders on
+  // every store change, and keying this on `entry` would wipe whatever is being
+  // typed the moment anything else on the shelf moves.
+  useEffect(() => setNotesDraft(entry?.notes || ''), [entryId])
+
+  // The entry can vanish under an open sheet — a pull from another device can
+  // tombstone it. This has to close in an effect: calling a parent's setter
+  // during render is a React error.
+  useEffect(() => {
+    if (!entry) onClose()
+  }, [entry, onClose])
 
   if (!entry) return null
 
