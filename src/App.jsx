@@ -17,12 +17,12 @@ import { useLibrary } from './context/LibraryContext.jsx'
 /**
  * App shell. Owns the active view, the two modal targets, and the ⌘K palette:
  *   • `detailMedia` — a search result being previewed (DetailModal)
- *   • `openEntry`   — a shelved volume being edited (EntryModal)
+ *   • `openEntryId` — the id of the shelved volume being edited (EntryModal)
  */
 export default function App() {
   const [view, setView] = useState('library')
   const [detailMedia, setDetailMedia] = useState(null)
-  const [openEntry, setOpenEntry] = useState(null)
+  const [openEntryId, setOpenEntryId] = useState(null)
   const [cmdOpen, setCmdOpen] = useState(false)
   // Seeds the Discover field when the palette hands off a query.
   const [seedQuery, setSeedQuery] = useState('')
@@ -32,6 +32,11 @@ export default function App() {
     setSeedQuery(query)
     setView('discover')
   }
+
+  // The sheet is opened with an entry but only its id is kept. Holding the
+  // object would freeze the sheet at the moment it opened: the store would move
+  // on and the sheet would keep painting the copy it was handed.
+  const openSheet = (entry) => setOpenEntryId(entry.id)
 
   return (
     <ToastProvider>
@@ -49,8 +54,8 @@ export default function App() {
             >
               {view === 'library' && (
                 <div className="space-y-10">
-                  <ContinueShelf onOpen={setOpenEntry} />
-                  <LibraryGrid onOpenEntry={setOpenEntry} onGoSearch={() => goSearch()} />
+                  <ContinueShelf onOpen={openSheet} />
+                  <LibraryGrid onOpenEntry={openSheet} onGoSearch={() => goSearch()} />
                 </div>
               )}
 
@@ -68,7 +73,7 @@ export default function App() {
         <CommandPalette
           open={cmdOpen}
           onOpenChange={setCmdOpen}
-          onOpenEntry={setOpenEntry}
+          onOpenEntry={openSheet}
           onView={setView}
           onSearchExternal={goSearch}
         />
@@ -79,7 +84,7 @@ export default function App() {
           )}
         </AnimatePresence>
         <AnimatePresence>
-          {openEntry && <EntryModal entry={openEntry} onClose={() => setOpenEntry(null)} />}
+          {openEntryId && <EntryModal entryId={openEntryId} onClose={() => setOpenEntryId(null)} />}
         </AnimatePresence>
 
         {reconcile?.needed && (

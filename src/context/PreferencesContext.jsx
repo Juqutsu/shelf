@@ -44,6 +44,13 @@ export function PreferencesProvider({ children }) {
     document.documentElement.classList.toggle('dark', resolvedTheme === 'dark')
   }, [resolvedTheme])
 
+  // The reduced-motion CSS in index.css keys off the OS query. MotionConfig
+  // below only governs framer-motion, so without this attribute the app's own
+  // "always" setting would leave every CSS transition running.
+  useEffect(() => {
+    document.documentElement.dataset.reduceMotion = prefs.reduceMotion
+  }, [prefs.reduceMotion])
+
   const setPref = useCallback((key, value) => {
     setPrefs((current) => ({ ...current, [key]: value }))
   }, [])

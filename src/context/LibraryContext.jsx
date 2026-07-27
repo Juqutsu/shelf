@@ -14,6 +14,7 @@ import { createOutbox } from '../lib/sync/outbox.js'
 import { mergeLibrary } from '../lib/sync/merge.js'
 import { createEngine } from '../lib/sync/engine.js'
 import { deriveType, bestTitle } from '../lib/types.js'
+import { nextStatus } from '../lib/statusRules.js'
 import { useAuth } from './AuthContext.jsx'
 import { usePrefs } from './PreferencesContext.jsx'
 import { supabase } from '../lib/supabase.js'
@@ -104,17 +105,10 @@ export function reducer(state, action) {
       const entry = state.entries[action.id]
       if (!entry) return state
       const progress = clampProgress(action.progress, entry.totalUnits)
-
-      // Auto-status: reaching the total marks it Completed; nudging a Completed
-      // item back below its total returns it to Reading/Watching. Both halves
-      // are governed by the same preference — turning it off must not leave
-      // the demotion running, or progress edits would still move the status.
-      let status = entry.status
-      if (action.autoComplete !== false) {
-        if (entry.totalUnits && progress >= entry.totalUnits) status = 'COMPLETED'
-        else if (entry.status === 'COMPLETED' && progress < entry.totalUnits) status = 'CURRENT'
-      }
-
+      // The rules live in statusRules.js so that every progress control in the
+      // app inherits them from here. `autoComplete` is the user's preference;
+      // an absent flag means on.
+      const status = nextStatus(entry, progress, action.autoComplete !== false)
       return patch(state, action.id, { progress, status, updatedAt: now() })
     }
 

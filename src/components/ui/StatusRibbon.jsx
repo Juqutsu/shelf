@@ -9,7 +9,7 @@ export function StatusDot({ statusKey, className }) {
   if (!STATUSES[statusKey]) return null
   return (
     <span
-      className={cn('inline-block h-2 w-2 shrink-0', className)}
+      className={cn('ink-shift inline-block h-2 w-2 shrink-0', className)}
       style={{ backgroundColor: statusInk(statusKey) }}
     />
   )
@@ -24,7 +24,7 @@ export function StatusRibbon({ statusKey, className }) {
   return (
     <span
       aria-hidden
-      className={cn('absolute -top-1.5 right-4 z-20 h-9 w-2.5', className)}
+      className={cn('ink-shift absolute -top-1.5 right-4 z-20 h-9 w-2.5', className)}
       style={{
         backgroundColor: statusInk(statusKey),
         clipPath: 'polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%)',

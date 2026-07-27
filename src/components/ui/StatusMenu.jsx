@@ -44,7 +44,11 @@ export function StatusMenu({ value, typeKey, onChange, align = 'start', trigger 
           sideOffset={6}
           onClick={(e) => e.stopPropagation()}
           className={cn(
-            'z-[80] min-w-[12rem] border border-rule/15 bg-paper-2 p-1 shadow-plate',
+            // Above every modal in the app (overlay z-90, content z-95): the
+            // entry sheet opens this menu from inside its own dialog, and at
+            // the old z-80 the sheet's overlay drew on top of it — the menu
+            // was invisible and unclickable whenever it was opened from there.
+            'z-[100] min-w-[12rem] border border-rule/15 bg-paper-2 p-1 shadow-plate',
             'data-[state=open]:animate-ink-in',
           )}
         >

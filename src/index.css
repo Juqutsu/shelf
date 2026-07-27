@@ -159,6 +159,17 @@
       scroll-behavior: auto !important;
     }
   }
+
+  /* The app's own setting, which may only ever reinforce the OS one — see the
+     MotionConfig note in PreferencesContext. */
+  :root[data-reduce-motion='always'] *,
+  :root[data-reduce-motion='always'] *::before,
+  :root[data-reduce-motion='always'] *::after {
+    transition-duration: 0.001ms !important;
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* ===========================================================================
@@ -216,6 +227,17 @@
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
+  }
+
+  /* An automatic status change gets no toast, so the ink is the only
+     announcement it receives — it has to be seen, not merely be correct.
+     500ms ease-out is the same transition ProgressBar uses for its width, so
+     on an auto-complete the bar filling and the ink changing read as one
+     gesture instead of two. */
+  .ink-shift {
+    transition:
+      background-color 500ms ease-out,
+      color 500ms ease-out;
   }
 }
 

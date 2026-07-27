@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { motion } from 'framer-motion'
 import { X, Plus, Minus, Trash2 } from 'lucide-react'
@@ -18,12 +18,35 @@ import { SectionHead } from '../ui/SectionHead.jsx'
  * sheet. Notes commit on blur rather than per keystroke, so typing doesn't write
  * to storage on every character.
  */
-export function EntryModal({ entry, onClose }) {
-  const { updateProgress, setStatus, setScore, setNotes, removeEntry } = useLibrary()
+export function EntryModal({ entryId, onClose }) {
+  const { getEntry, updateProgress, setStatus, setScore, setNotes, removeEntry } = useLibrary()
   const toast = useToast()
+  // Read through the store on every render rather than taking a prop: the sheet
+  // has to show a score the moment it is clicked, and a status the moment the
+  // shelf reclassifies the title under it.
+  const live = getEntry(entryId)
+  // The sheet has to survive its own exit animation. AnimatePresence keeps this
+  // instance mounted after the entry is gone from the store — on a delete, or on
+  // a pull from another device that tombstones it — and without a last-known
+  // copy the whole sheet would render null and snap away instead of fading.
+  const lastSeen = useRef(live)
+  if (live) lastSeen.current = live
+  const entry = live || lastSeen.current
   const [notesDraft, setNotesDraft] = useState(entry?.notes || '')
 
-  useEffect(() => setNotesDraft(entry?.notes || ''), [entry?.id])
+  // Keyed on the id, never on the entry object. The sheet now re-renders on
+  // every store change, and keying this on `entry` would wipe whatever is being
+  // typed the moment anything else on the shelf moves.
+  useEffect(() => setNotesDraft(entry?.notes || ''), [entryId])
+
+  // The entry can vanish under an open sheet — a pull from another device can
+  // tombstone it. This has to close in an effect: calling a parent's setter
+  // during render is a React error. Keyed on `live`, not `entry`: `entry` still
+  // holds the last-known copy during the exit animation, but `live` is what
+  // actually tells us the entry is gone.
+  useEffect(() => {
+    if (!live) onClose()
+  }, [live, onClose])
 
   if (!entry) return null
 
@@ -59,7 +82,7 @@ export function EntryModal({ entry, onClose }) {
             {/* Header: the volume's own status ink runs across the top as a
                 printed band, so the sheet is colour-coded to its state. */}
             <div className="relative shrink-0 border-b border-rule/12 px-5 py-4 sm:px-6">
-              <span aria-hidden className="absolute inset-x-0 top-0 h-[3px]" style={{ backgroundColor: ink }} />
+              <span aria-hidden className="ink-shift absolute inset-x-0 top-0 h-[3px]" style={{ backgroundColor: ink }} />
               <div className="flex gap-4">
                 {entry.coverImage ? (
                   <img

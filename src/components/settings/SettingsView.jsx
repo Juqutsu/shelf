@@ -182,8 +182,8 @@ export function SettingsView() {
             }
           />
           <SettingRow
-            label="Complete on last unit"
-            description="Reaching the final chapter or episode moves a title to Completed by itself."
+            label="Track status automatically"
+            description="Starting a title moves it out of Plan to Read/Watch, and reaching the last chapter or episode marks it Completed."
             control={
               <Segmented
                 value={prefs.completeOnLastUnit}

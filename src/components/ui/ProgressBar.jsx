@@ -14,6 +14,10 @@ export function ProgressBar({ value, total, statusKey = 'CURRENT', className }) 
 
   if (!total || total <= 0) {
     return (
+      // No .ink-shift here: CSS cannot interpolate a gradient, so this rule
+      // snaps to a new status colour while the rest of the row fades. Only an
+      // unknown-total series draws it, and only the start rule can ever fire
+      // for one, so it is a single snap on 3px of dashes.
       <div
         className={cn('h-[3px] w-full opacity-45', className)}
         style={{
@@ -34,7 +38,7 @@ export function ProgressBar({ value, total, statusKey = 'CURRENT', className }) 
       aria-valuemax={total}
     >
       <div
-        className="h-full transition-[width] duration-500 ease-out"
+        className="h-full transition-[width,background-color] duration-500 ease-out"
         style={{ width: `${pct}%`, backgroundColor: ink }}
       />
     </div>
