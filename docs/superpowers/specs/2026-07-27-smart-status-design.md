@@ -35,16 +35,22 @@ open sheet for the same reason.
 
 | Question | Decision |
 |---|---|
-| Which transitions fire on progress? | `PLANNING → CURRENT` only. `PAUSED` and `DROPPED` are never touched automatically. |
+| Which transitions fire on progress? | The new one is `PLANNING → CURRENT`, and it is restricted to `PLANNING`: `PAUSED` and `DROPPED` are never *started* automatically. The existing completion rule is not restricted by status and keeps working as it does today. |
 | Does it run backwards? | No. Counting down to 0 does not return a title to Plan-to-X. The existing `COMPLETED → CURRENT` correction stays, because that is fixing a mistake rather than undoing a decision. |
 | One preference or two? | One. The existing `completeOnLastUnit` key governs every automatic transition. |
 | How is the change announced? | Not announced. The status ink cross-fades where it is already drawn; no toast, no undo affordance. |
 | Where does the rule live? | A pure function in its own module, called by the reducer. |
 | How is the sheet made live? | `App` holds an id; the sheet looks the entry up in the store on every render. |
 
-`PAUSED` and `DROPPED` are excluded deliberately. Both are states a person chose on purpose, and
-overriding a deliberate choice because of a `+1` would be the app second-guessing its user.
-`PLANNING`, by contrast, is a state that a person leaves by acting — the act *is* the signal.
+`PAUSED` and `DROPPED` are excluded from the start rule deliberately. Both are states a person
+chose on purpose, and overriding a deliberate choice because of a `+1` would be the app
+second-guessing its user. `PLANNING`, by contrast, is a state that a person leaves by acting — the
+act *is* the signal.
+
+They are **not** excluded from the completion rule, and that asymmetry is intentional. Reaching
+the last episode of a show you had dropped means you finished it; there is nothing left to be
+paused or dropped from. This is also what the app does today, so restricting it would be a
+behaviour change nobody asked for.
 
 ---
 
@@ -162,7 +168,8 @@ adds the transition: the `<html>` element gains a `data-reduce-motion` attribute
 
 ## 8. Deliberately unchanged
 
-- `PAUSED` and `DROPPED` never transition automatically, in either direction.
+- `PAUSED` and `DROPPED` are never *started* automatically and never downgraded. Reaching the
+  total still completes them, exactly as it does today.
 - No downgrade to `PLANNING` under any circumstance.
 - No toast, no undo, no confirmation on an automatic transition.
 - The `completeOnLastUnit` storage key, and the fact that preferences do not sync.
