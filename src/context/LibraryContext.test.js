@@ -88,6 +88,17 @@ describe('SET_PROGRESS', () => {
     })
     expect(next.entries['1'].status).toBe('PLANNING')
     expect(next.entries['1'].progress).toBe(1)
+
+    // A fixture where automation-on and automation-off genuinely diverge: at
+    // 11/12 bumped to the total, automation on would complete it. This fails
+    // if the `nextStatus` call is deleted or the guard is inverted.
+    const stillCurrent = reducer(shelfWith({ status: 'CURRENT', progress: 11, totalUnits: 12 }), {
+      type: 'SET_PROGRESS',
+      id: '1',
+      progress: 12,
+      autoComplete: false,
+    })
+    expect(stillCurrent.entries['1'].status).toBe('CURRENT')
   })
 
   it('completes a title that reaches its total', () => {
@@ -100,7 +111,10 @@ describe('SET_PROGRESS', () => {
   })
 
   it('clamps past the total first, so an overshoot still completes', () => {
-    // Proves the rule is handed the clamped value, not the raw input.
+    // An overshoot is clamped to the total and still completes. (This cannot
+    // distinguish a clamped value from a raw one reaching nextStatus: both
+    // rules are thresholds against the same total, so the two are
+    // observationally equivalent. It pins the clamp, not the wiring.)
     const next = reducer(shelfWith({ status: 'CURRENT', progress: 5, totalUnits: 12 }), {
       type: 'SET_PROGRESS',
       id: '1',
