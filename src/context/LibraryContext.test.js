@@ -57,3 +57,70 @@ describe('CLEAR_SHELF', () => {
     expect(next.tombstones).toEqual({})
   })
 })
+
+// The existing `shelf()` helper builds a CURRENT entry with no total, so these
+// cases need to state their own status, progress and total.
+const shelfWith = (fields) => ({
+  version: 2,
+  entries: { '1': { ...entry(1), ...fields } },
+  tombstones: {},
+  cursor: null,
+  userId: null,
+})
+
+describe('SET_PROGRESS', () => {
+  it('moves a planned title to CURRENT on its first unit', () => {
+    const next = reducer(shelfWith({ status: 'PLANNING', progress: 0, totalUnits: 12 }), {
+      type: 'SET_PROGRESS',
+      id: '1',
+      progress: 1,
+    })
+    expect(next.entries['1'].status).toBe('CURRENT')
+    expect(next.entries['1'].progress).toBe(1)
+  })
+
+  it('leaves the status alone when automation is switched off', () => {
+    const next = reducer(shelfWith({ status: 'PLANNING', progress: 0, totalUnits: 12 }), {
+      type: 'SET_PROGRESS',
+      id: '1',
+      progress: 1,
+      autoComplete: false,
+    })
+    expect(next.entries['1'].status).toBe('PLANNING')
+    expect(next.entries['1'].progress).toBe(1)
+  })
+
+  it('completes a title that reaches its total', () => {
+    const next = reducer(shelfWith({ status: 'CURRENT', progress: 11, totalUnits: 12 }), {
+      type: 'SET_PROGRESS',
+      id: '1',
+      progress: 12,
+    })
+    expect(next.entries['1'].status).toBe('COMPLETED')
+  })
+
+  it('clamps past the total first, so an overshoot still completes', () => {
+    // Proves the rule is handed the clamped value, not the raw input.
+    const next = reducer(shelfWith({ status: 'CURRENT', progress: 5, totalUnits: 12 }), {
+      type: 'SET_PROGRESS',
+      id: '1',
+      progress: 99,
+    })
+    expect(next.entries['1'].progress).toBe(12)
+    expect(next.entries['1'].status).toBe('COMPLETED')
+  })
+
+  it('returns a completed title to CURRENT when it is nudged back', () => {
+    const next = reducer(shelfWith({ status: 'COMPLETED', progress: 12, totalUnits: 12 }), {
+      type: 'SET_PROGRESS',
+      id: '1',
+      progress: 11,
+    })
+    expect(next.entries['1'].status).toBe('CURRENT')
+  })
+
+  it('is a no-op for an id that is not on the shelf', () => {
+    const before = shelfWith({ status: 'PLANNING', progress: 0, totalUnits: 12 })
+    expect(reducer(before, { type: 'SET_PROGRESS', id: 'nope', progress: 3 })).toBe(before)
+  })
+})
