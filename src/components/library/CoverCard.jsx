@@ -137,7 +137,7 @@ export const CoverCard = forwardRef(function CoverCard({ entry, onOpen }, ref) {
             parallaxes against the cover as the card turns. */}
         <span
           aria-hidden
-          className="pointer-events-none absolute -top-1.5 right-4 z-20 h-9 w-2.5"
+          className="ink-shift pointer-events-none absolute -top-1.5 right-4 z-20 h-9 w-2.5"
           style={{
             backgroundColor: ink,
             clipPath: 'polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%)',

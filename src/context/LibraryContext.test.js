@@ -91,7 +91,7 @@ describe('SET_PROGRESS', () => {
 
     // A fixture where automation-on and automation-off genuinely diverge: at
     // 11/12 bumped to the total, automation on would complete it. This fails
-    // if the `nextStatus` call is deleted or the guard is inverted.
+    // if the guard is inverted.
     const stillCurrent = reducer(shelfWith({ status: 'CURRENT', progress: 11, totalUnits: 12 }), {
       type: 'SET_PROGRESS',
       id: '1',

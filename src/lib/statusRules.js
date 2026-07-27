@@ -1,8 +1,8 @@
 // ---------------------------------------------------------------------------
 // The rules that let progress carry the status along with it.
 //
-// Pure on purpose. Every progress control in the app — the list row, the cover
-// card, the entry sheet, the command palette, the randomizer result — goes
+// Pure on purpose. Every progress control in the app — the command palette,
+// the continue shelf, the cover card, the entry sheet, the list row — goes
 // through the library reducer, so this is the single place the behaviour is
 // defined, and it can be pinned down without a store or a render.
 // ---------------------------------------------------------------------------
