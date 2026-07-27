@@ -41,9 +41,15 @@ function emitThrottle(seconds) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
-// Enqueue a GraphQL request. Requests run one-at-a-time, spaced by MIN_SPACING_MS,
-// and pause entirely while we're in a 429 backoff window.
-function enqueue(query, variables, signal) {
+/**
+ * Run a GraphQL request against AniList through the shared queue.
+ *
+ * Everything the app sends must come through here. The queue is what enforces
+ * the minimum spacing and the global 429 backoff, so a caller that fetches
+ * directly does not merely bypass a helper — it removes the rate limiting for
+ * every other caller too.
+ */
+export function gql(query, variables, signal) {
   const run = async () => {
     // Respect any active backoff from a prior 429.
     const now = Date.now()
@@ -105,7 +111,10 @@ async function doFetch(query, variables, signal) {
 // nothing" (a null variable is NOT the same as an absent argument). So we keep
 // two variants: one that passes `type`, and one that omits it entirely for the
 // "all types" search. `searchQuery(hasType)` returns the right string.
-const SEARCH_FIELDS = /* GraphQL */ `
+// The field set every list-shaped query asks for — search results, trending,
+// the season grid, recommendations. Shared so the four cannot drift apart and
+// leave one surface missing a badge the others have.
+export const MEDIA_FIELDS = /* GraphQL */ `
   id
   type
   countryOfOrigin
@@ -131,7 +140,7 @@ function searchQuery(withType, allowAdult) {
         query Search($search: String, $type: MediaType, $page: Int) {
           Page(page: $page, perPage: 18) {
             media(search: $search, type: $type${adult}, sort: SEARCH_MATCH) {
-              ${SEARCH_FIELDS}
+              ${MEDIA_FIELDS}
             }
           }
         }
@@ -140,7 +149,7 @@ function searchQuery(withType, allowAdult) {
         query Search($search: String, $page: Int) {
           Page(page: $page, perPage: 18) {
             media(search: $search${adult}, sort: SEARCH_MATCH) {
-              ${SEARCH_FIELDS}
+              ${MEDIA_FIELDS}
             }
           }
         }
@@ -190,7 +199,7 @@ export async function searchMedia(term, typeFilter, signal, allowAdult = false) 
   const variables = mediaType
     ? { search: trimmed, type: mediaType, page: 1 }
     : { search: trimmed, page: 1 }
-  const data = await enqueue(searchQuery(Boolean(mediaType), allowAdult), variables, signal)
+  const data = await gql(searchQuery(Boolean(mediaType), allowAdult), variables, signal)
   let media = data?.Page?.media ?? []
 
   // Client-side country narrowing for manhwa (KR) / manhua (CN).
@@ -205,6 +214,6 @@ export async function searchMedia(term, typeFilter, signal, allowAdult = false) 
  * Fetch full detail for one title by AniList id.
  */
 export async function fetchDetail(id, signal) {
-  const data = await enqueue(DETAIL_QUERY, { id }, signal)
+  const data = await gql(DETAIL_QUERY, { id }, signal)
   return data?.Media ?? null
 }
