@@ -38,13 +38,21 @@ export function useDiscover() {
   const [attempt, setAttempt] = useState(0)
   const retry = useCallback(() => setAttempt((n) => n + 1), [])
 
-  const [trending, setTrending] = useState(() =>
-    initialStrand(trendingUsable(cacheRef.current, allowAdult), cacheRef.current.trending),
-  )
+  const [trending, setTrending] = useState(() => {
+    const cached = cacheRef.current.trending
+    // The stale fallback has to pass the same identity check the fresh check
+    // enforces — media cached under the other adult setting is not stale, it
+    // is wrong, and painting it would leak adult content past the toggle for
+    // however long the refetch takes to land.
+    const usable = cached?.adult === allowAdult ? cached : null
+    return initialStrand(trendingUsable(cacheRef.current, allowAdult), usable)
+  })
   const [seasonList, setSeasonList] = useState(() => {
     const cached = cacheRef.current.season
-    // Cached media for a different season is not stale, it is wrong.
-    const usable = cached?.key === key ? cached : null
+    // Same reasoning as trending's fallback above, plus season's own identity:
+    // cached media for a different season, or fetched under a different adult
+    // setting, is not stale, it is wrong.
+    const usable = cached?.key === key && cached?.adult === allowAdult ? cached : null
     return initialStrand(seasonUsable(cacheRef.current, key, allowAdult), usable)
   })
 
