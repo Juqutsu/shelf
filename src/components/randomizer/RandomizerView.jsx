@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Dices } from 'lucide-react'
 import { useLibrary } from '../../context/LibraryContext.jsx'
+import { usePrefs } from '../../context/PreferencesContext.jsx'
 import { TYPE_ORDER, TYPES } from '../../lib/types.js'
 import { candidatePool, pickRandom, buildReel } from './pick.js'
 import { SlotMachine } from './SlotMachine.jsx'
@@ -17,6 +18,7 @@ import { EmptyState } from '../library/EmptyState.jsx'
  */
 export function RandomizerView() {
   const { entries } = useLibrary()
+  const { reducedMotion } = usePrefs()
   const [type, setType] = useState(null)
   const [genre, setGenre] = useState(null)
   const [phase, setPhase] = useState('idle')
@@ -108,7 +110,11 @@ export function RandomizerView() {
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.2 }}
+                  // Same sequential-fade problem as the view switch in App:
+                  // arriving on this tab plays this block's entrance on top of
+                  // the view's own, which with motion reduced is two flashes
+                  // stacked on the button.
+                  transition={{ duration: reducedMotion ? 0 : 0.2 }}
                   className="text-center"
                 >
                   <button

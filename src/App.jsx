@@ -13,6 +13,7 @@ import { StatsDashboard } from './components/stats/StatsDashboard.jsx'
 import { SettingsView } from './components/settings/SettingsView.jsx'
 import { MergeDialog } from './components/account/MergeDialog.jsx'
 import { useLibrary } from './context/LibraryContext.jsx'
+import { usePrefs } from './context/PreferencesContext.jsx'
 
 /**
  * App shell. Owns the active view, the two modal targets, and the ⌘K palette:
@@ -27,6 +28,7 @@ export default function App() {
   // Seeds the Discover field when the palette hands off a query.
   const [seedQuery, setSeedQuery] = useState('')
   const { reconcile, resolveReconcile, exportLibrary } = useLibrary()
+  const { reducedMotion } = usePrefs()
 
   const goSearch = (query = '') => {
     setSeedQuery(query)
@@ -50,7 +52,11 @@ export default function App() {
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.18, ease: [0.2, 0.8, 0.2, 1] }}
+              // mode="wait" runs the exit to completion before the arrival
+              // starts, so one tab click is two fades in sequence. With motion
+              // reduced there is no movement left to carry them and they read
+              // as the page flashing twice — so the switch becomes instant.
+              transition={{ duration: reducedMotion ? 0 : 0.18, ease: [0.2, 0.8, 0.2, 1] }}
             >
               {view === 'library' && (
                 <div className="space-y-10">

@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion'
+import { usePrefs } from '../../context/PreferencesContext.jsx'
 
 /**
  * A ranked horizontal bar list — one measure, one hue, sorted descending.
@@ -30,6 +31,9 @@ export function RankBar({
   unit = 'titles',
   hue = 'rgb(var(--blue))',
 }) {
+  // Before the early return below — hooks cannot sit behind a condition.
+  const { reducedMotion } = usePrefs()
+
   if (!data.length) {
     return <p className="py-8 text-center text-sm text-ink-muted">Nothing to count yet.</p>
   }
@@ -52,7 +56,15 @@ export function RankBar({
               <motion.span
                 initial={{ width: 0 }}
                 animate={{ width: `${Math.max((d.value / full) * 100, 1.5)}%` }}
-                transition={{ duration: 0.55, delay: i * 0.045, ease: [0.2, 0.8, 0.2, 1] }}
+                // Width is not a transform, so framer-motion's reduced-motion
+                // handling leaves it alone — these bars would keep growing for
+                // someone who asked the app to stop moving. Hence the explicit
+                // check rather than relying on MotionConfig.
+                transition={
+                  reducedMotion
+                    ? { duration: 0, delay: 0 }
+                    : { duration: 0.55, delay: i * 0.045, ease: [0.2, 0.8, 0.2, 1] }
+                }
                 className="absolute inset-y-0 left-0 rounded-r-[3px]"
                 style={{ backgroundColor: hue }}
               />
