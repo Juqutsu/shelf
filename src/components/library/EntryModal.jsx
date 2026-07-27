@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { motion } from 'framer-motion'
 import { X, Plus, Minus, Trash2 } from 'lucide-react'
@@ -24,7 +24,14 @@ export function EntryModal({ entryId, onClose }) {
   // Read through the store on every render rather than taking a prop: the sheet
   // has to show a score the moment it is clicked, and a status the moment the
   // shelf reclassifies the title under it.
-  const entry = getEntry(entryId)
+  const live = getEntry(entryId)
+  // The sheet has to survive its own exit animation. AnimatePresence keeps this
+  // instance mounted after the entry is gone from the store — on a delete, or on
+  // a pull from another device that tombstones it — and without a last-known
+  // copy the whole sheet would render null and snap away instead of fading.
+  const lastSeen = useRef(live)
+  if (live) lastSeen.current = live
+  const entry = live || lastSeen.current
   const [notesDraft, setNotesDraft] = useState(entry?.notes || '')
 
   // Keyed on the id, never on the entry object. The sheet now re-renders on
@@ -34,10 +41,12 @@ export function EntryModal({ entryId, onClose }) {
 
   // The entry can vanish under an open sheet — a pull from another device can
   // tombstone it. This has to close in an effect: calling a parent's setter
-  // during render is a React error.
+  // during render is a React error. Keyed on `live`, not `entry`: `entry` still
+  // holds the last-known copy during the exit animation, but `live` is what
+  // actually tells us the entry is gone.
   useEffect(() => {
-    if (!entry) onClose()
-  }, [entry, onClose])
+    if (!live) onClose()
+  }, [live, onClose])
 
   if (!entry) return null
 
