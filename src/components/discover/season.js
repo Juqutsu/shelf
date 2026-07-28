@@ -28,3 +28,21 @@ export function seasonKey({ season, seasonYear }) {
 export function seasonLabel({ season, seasonYear }) {
   return `${season.charAt(0)}${season.slice(1).toLowerCase()} ${seasonYear}`
 }
+
+// AniList's own order. FALL rather than AUTUMN — the enum value is FALL.
+const ORDER = ['WINTER', 'SPRING', 'SUMMER', 'FALL']
+
+/**
+ * The season after the one the given date falls in. Derived from currentSeason
+ * rather than from the month, so the two can never disagree about a boundary.
+ * Autumn is the only wrap: its successor is the FOLLOWING year's winter.
+ */
+export function nextSeason(date = new Date()) {
+  const { season, seasonYear } = currentSeason(date)
+  const index = ORDER.indexOf(season)
+  const wraps = index === ORDER.length - 1
+  return {
+    season: ORDER[(index + 1) % ORDER.length],
+    seasonYear: wraps ? seasonYear + 1 : seasonYear,
+  }
+}

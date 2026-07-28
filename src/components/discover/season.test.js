@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { currentSeason, seasonKey, seasonLabel } from './season.js'
+import { currentSeason, nextSeason, seasonKey, seasonLabel } from './season.js'
 
 // Month is 0-indexed in the Date constructor: 0 = January, 11 = December.
 const on = (year, month, day) => new Date(year, month, day)
@@ -49,5 +49,24 @@ describe('seasonLabel', () => {
   it('reads as a human would say it', () => {
     expect(seasonLabel({ season: 'SUMMER', seasonYear: 2026 })).toBe('Summer 2026')
     expect(seasonLabel({ season: 'FALL', seasonYear: 2027 })).toBe('Fall 2027')
+  })
+})
+
+describe('nextSeason', () => {
+  it('follows winter with spring in the same year', () => {
+    expect(nextSeason(on(2026, 0, 15))).toEqual({ season: 'SPRING', seasonYear: 2026 })
+  })
+
+  it('follows spring with summer', () => {
+    expect(nextSeason(on(2026, 3, 1))).toEqual({ season: 'SUMMER', seasonYear: 2026 })
+  })
+
+  it('follows summer with autumn', () => {
+    expect(nextSeason(on(2026, 6, 30))).toEqual({ season: 'FALL', seasonYear: 2026 })
+  })
+
+  it('follows autumn with the FOLLOWING year winter', () => {
+    expect(nextSeason(on(2026, 9, 1))).toEqual({ season: 'WINTER', seasonYear: 2027 })
+    expect(nextSeason(on(2026, 10, 30))).toEqual({ season: 'WINTER', seasonYear: 2027 })
   })
 })
