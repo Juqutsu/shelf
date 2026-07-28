@@ -9,7 +9,7 @@
 
 import { gql, MEDIA_FIELDS } from './anilist.js'
 import { SECTIONS, sectionDates } from '../components/browse/sections.js'
-import { FORMATS, GENRES, STATUSES } from './genres.js'
+import { FORMATS, GENRES, STATUSES, YEARS } from './genres.js'
 
 const OVERVIEW_PER_PAGE = 6
 const LIST_PER_PAGE = 30
@@ -68,7 +68,7 @@ const STATUS_VALUES = new Set(STATUSES)
 function filterArgs(filters = {}) {
   const args = {}
   if (GENRES.includes(filters.genre)) args.genre_in = [filters.genre]
-  if (/^\d{4}$/.test(String(filters.year ?? ''))) args.seasonYear = Number(filters.year)
+  if (YEARS.includes(String(filters.year ?? ''))) args.seasonYear = Number(filters.year)
   if (FORMAT_VALUES.has(filters.format)) args.format = filters.format
   if (STATUS_VALUES.has(filters.status)) args.status = filters.status
   return args

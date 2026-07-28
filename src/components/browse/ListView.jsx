@@ -14,7 +14,7 @@ import { bestTitle, deriveType, TYPES } from '../../lib/types.js'
  */
 export function ListView({ tab, section: sectionKey, filters, onPick, onNavigate }) {
   const section = findSection(tab, sectionKey)
-  const { media, status, hasNextPage, total, loadMore, retry } = useMediaList({ section, filters })
+  const { media, status, hasNextPage, total, loadMore, retry } = useMediaList({ tab, section, filters })
 
   if (!section) {
     return (

@@ -53,7 +53,7 @@ export default function App() {
         <main className="mx-auto w-full max-w-[92rem] flex-1 px-4 pb-24 pt-6 sm:px-7 sm:pt-8">
           <AnimatePresence mode="wait">
             <motion.div
-              key={view === 'list' ? `list:${route.params.section}` : view}
+              key={view === 'list' ? `list:${route.params.tab}:${route.params.section}` : view}
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}

@@ -11,13 +11,15 @@ import { fetchList } from '../../lib/browse.js'
  * by reference would reset on every render, and comparing it by key would miss
  * a value change.
  */
-export function useMediaList({ section, filters }) {
+export function useMediaList({ tab, section, filters }) {
   const { prefs } = usePrefs()
   const allowAdult = Boolean(prefs.allowAdult)
   const serialised = JSON.stringify(filters ?? {})
 
-  // One string that changes exactly when the list being shown changes.
-  const key = `${section?.key ?? ''}|${serialised}|${allowAdult}`
+  // A list page is identified by its TAB as well as its section: `trending`,
+  // `popular` and `top` are section keys on both sub-tabs, so a key without the
+  // tab lets an anime accumulator survive into a manga list and append to it.
+  const key = `${tab ?? ''}|${section?.key ?? ''}|${serialised}|${allowAdult}`
 
   const EMPTY = { media: [], status: 'loading', hasNextPage: false, total: 0 }
   const [req, setReq] = useState({ key, page: 1, attempt: 0 })
