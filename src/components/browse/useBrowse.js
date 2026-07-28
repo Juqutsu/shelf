@@ -36,11 +36,17 @@ export function useBrowse(tab) {
 
   const [state, setState] = useState(() => initial(cacheRef.current, tab, identity))
 
-  // The tab and the adult flag both change what is on screen, so a switch must
-  // re-derive from the cache rather than keep painting the previous tab.
-  useEffect(() => {
+  // One string that changes exactly when the tab being shown changes. Resetting
+  // in an effect instead would paint one frame of the PREVIOUS tab's media under
+  // the NEW tab's headings — `trending`, `popular` and `top` are section keys on
+  // both tabs, so the stale arrays resolve rather than coming back empty.
+  const key = `${tab}|${identity.allowAdult}|${identity.seasonKey ?? ''}`
+  const [seeded, setSeeded] = useState(key)
+
+  if (seeded !== key) {
+    setSeeded(key)
     setState(initial(cacheRef.current, tab, identity))
-  }, [tab, identity])
+  }
 
   useEffect(() => {
     if (tabUsable(cacheRef.current, tab, identity)) return undefined
