@@ -9,6 +9,7 @@
 
 import { gql, MEDIA_FIELDS } from './anilist.js'
 import { SECTIONS, sectionDates } from '../components/browse/sections.js'
+import { FORMATS, GENRES, STATUSES } from './genres.js'
 
 const OVERVIEW_PER_PAGE = 6
 const LIST_PER_PAGE = 30
@@ -56,15 +57,20 @@ export async function fetchOverview(tab, allowAdult = false, signal) {
   return out
 }
 
-// Only these four filters exist. Anything else in the query string is ignored
-// rather than forwarded — a URL is user input, and user input does not get to
-// write GraphQL arguments.
+// The filter values arrive from the URL query string, which is user input, and
+// `format` and `status` are emitted as bare enums — unquoted, unescaped, straight
+// into the document. So the values are checked against fixed sets, not merely the
+// keys: anything unrecognised is dropped rather than forwarded. This is the whole
+// reason a URL cannot write GraphQL here.
+const FORMAT_VALUES = new Set([...FORMATS.anime, ...FORMATS.manga])
+const STATUS_VALUES = new Set(STATUSES)
+
 function filterArgs(filters = {}) {
   const args = {}
-  if (filters.genre) args.genre_in = [filters.genre]
-  if (filters.year) args.seasonYear = Number(filters.year)
-  if (filters.format) args.format = filters.format
-  if (filters.status) args.status = filters.status
+  if (GENRES.includes(filters.genre)) args.genre_in = [filters.genre]
+  if (/^\d{4}$/.test(String(filters.year ?? ''))) args.seasonYear = Number(filters.year)
+  if (FORMAT_VALUES.has(filters.format)) args.format = filters.format
+  if (STATUS_VALUES.has(filters.status)) args.status = filters.status
   return args
 }
 
