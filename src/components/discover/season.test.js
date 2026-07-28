@@ -69,4 +69,8 @@ describe('nextSeason', () => {
     expect(nextSeason(on(2026, 9, 1))).toEqual({ season: 'WINTER', seasonYear: 2027 })
     expect(nextSeason(on(2026, 10, 30))).toEqual({ season: 'WINTER', seasonYear: 2027 })
   })
+
+  it('follows December — already the following year winter — with that year spring', () => {
+    expect(nextSeason(on(2026, 11, 31))).toEqual({ season: 'SPRING', seasonYear: 2027 })
+  })
 })
