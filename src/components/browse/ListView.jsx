@@ -128,7 +128,7 @@ export function ListView({ tab, section: sectionKey, filters, onPick, onNavigate
 
       {media.length > 0 && (
         <div className="mt-10 flex flex-col items-center gap-2.5">
-          {hasNextPage && (
+          {hasNextPage && status !== 'errorMore' && (
             <button onClick={loadMore} className="btn-riso" disabled={status === 'loadingMore'}>
               {status === 'loadingMore' ? 'Loading…' : 'Load more'}
             </button>
