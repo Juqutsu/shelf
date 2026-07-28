@@ -8,6 +8,7 @@ import { ContinueShelf } from './components/library/ContinueShelf.jsx'
 import { LibraryGrid } from './components/library/LibraryGrid.jsx'
 import { EntryModal } from './components/library/EntryModal.jsx'
 import { DiscoverView } from './components/discover/DiscoverView.jsx'
+import { BrowseView } from './components/browse/BrowseView.jsx'
 import { RandomizerView } from './components/randomizer/RandomizerView.jsx'
 import { StatsDashboard } from './components/stats/StatsDashboard.jsx'
 import { SettingsView } from './components/settings/SettingsView.jsx'
@@ -124,7 +125,5 @@ export default function App() {
   )
 }
 
-// TODO(task-8): delete this placeholder and import the real BrowseView.
-const BrowseView = () => <p className="text-ink-muted">Browse arrives in task 8.</p>
 // TODO(task-9): delete this placeholder and import the real ListView.
 const ListView = () => <p className="text-ink-muted">The list page arrives in task 9.</p>
