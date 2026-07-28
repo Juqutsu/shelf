@@ -18,7 +18,7 @@ export function VolumeCard({ media, rank, onPick }) {
   const shelved = hasEntry(media.id)
 
   return (
-    <button onClick={() => onPick(media)} className="group block text-left" title={title}>
+    <button onClick={() => onPick(media)} className="group block text-left" aria-label={shelved ? `${title} — on your shelf` : title}>
       <span className="relative block aspect-[2/3] overflow-hidden rounded-card shadow-vol ring-1 ring-rule/15 transition-shadow group-hover:shadow-vol-lift">
         <img
           src={media.coverImage?.large}
@@ -36,7 +36,7 @@ export function VolumeCard({ media, rank, onPick }) {
         )}
 
         {typeof rank === 'number' && (
-          <span className="absolute inset-x-0 bottom-0 flex h-[22px] items-center justify-between bg-riso px-1.5 text-riso-ink">
+          <span aria-hidden className="absolute inset-x-0 bottom-0 flex h-[22px] items-center justify-between bg-riso px-1.5 text-riso-ink">
             <span className="tabular text-[11px] font-bold">
               {String(rank).padStart(2, '0')}
             </span>
@@ -52,7 +52,7 @@ export function VolumeCard({ media, rank, onPick }) {
       <span className="mt-1.5 line-clamp-2 block text-xs font-semibold leading-snug text-ink">
         {title}
       </span>
-      <span className="mt-0.5 flex items-baseline gap-1.5">
+      <span aria-hidden className="mt-0.5 flex items-baseline gap-1.5">
         {media.averageScore != null && (
           <span className="tabular text-[10.5px] font-bold text-blue">{media.averageScore}</span>
         )}
