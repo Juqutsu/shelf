@@ -169,7 +169,7 @@ export function CommandPalette({ open, onOpenChange, onOpenEntry, onView, onSear
           <Command.Item value="shelf library" onSelect={run(() => onView('library'))} className={item}>
             <Library className="h-4 w-4" /> Shelf
           </Command.Item>
-          <Command.Item value="find discover search" onSelect={run(() => onView('discover'))} className={item}>
+          <Command.Item value="find discover search" onSelect={run(() => onView('find'))} className={item}>
             <Search className="h-4 w-4" /> Find something new
           </Command.Item>
           <Command.Item value="pick random randomizer" onSelect={run(() => onView('randomizer'))} className={item}>
