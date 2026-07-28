@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { Library, Search, Dices, BarChart3, Moon, Sun } from 'lucide-react'
+import { Library, Search, Compass, Dices, BarChart3, Moon, Sun } from 'lucide-react'
 import { useLibrary } from '../context/LibraryContext.jsx'
 import { usePrefs } from '../context/PreferencesContext.jsx'
 import { AccountMenu } from './account/AccountMenu.jsx'
@@ -7,7 +7,8 @@ import { SyncStamp } from './account/SyncStamp.jsx'
 
 const TABS = [
   { key: 'library', label: 'Shelf', Icon: Library },
-  { key: 'discover', label: 'Find', Icon: Search },
+  { key: 'find', label: 'Find', Icon: Search },
+  { key: 'browse', label: 'Browse', Icon: Compass },
   { key: 'randomizer', label: 'Pick', Icon: Dices },
   { key: 'stats', label: 'Stats', Icon: BarChart3 },
 ]
@@ -53,7 +54,7 @@ export function Navbar({ view, onView, onOpenCommand }) {
 
         <nav className="mx-auto flex items-end gap-0.5 sm:gap-2">
           {TABS.map(({ key, label, Icon }) => {
-            const active = view === key
+            const active = view === key || (key === 'browse' && view === 'list')
             return (
               <button
                 key={key}

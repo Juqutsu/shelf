@@ -14,6 +14,7 @@ import { SettingsView } from './components/settings/SettingsView.jsx'
 import { MergeDialog } from './components/account/MergeDialog.jsx'
 import { useLibrary } from './context/LibraryContext.jsx'
 import { usePrefs } from './context/PreferencesContext.jsx'
+import { useRoute } from './hooks/useRoute.js'
 
 /**
  * App shell. Owns the active view, the two modal targets, and the ⌘K palette:
@@ -21,7 +22,9 @@ import { usePrefs } from './context/PreferencesContext.jsx'
  *   • `openEntryId` — the id of the shelved volume being edited (EntryModal)
  */
 export default function App() {
-  const [view, setView] = useState('library')
+  const { route, navigate } = useRoute()
+  const view = route.name
+  const setView = (name) => navigate({ name })
   const [detailMedia, setDetailMedia] = useState(null)
   const [openEntryId, setOpenEntryId] = useState(null)
   const [cmdOpen, setCmdOpen] = useState(false)
@@ -32,7 +35,7 @@ export default function App() {
 
   const goSearch = (query = '') => {
     setSeedQuery(query)
-    setView('discover')
+    navigate({ name: 'find' })
   }
 
   // The sheet is opened with an entry but only its id is kept. Holding the
@@ -48,7 +51,7 @@ export default function App() {
         <main className="mx-auto w-full max-w-[92rem] flex-1 px-4 pb-24 pt-6 sm:px-7 sm:pt-8">
           <AnimatePresence mode="wait">
             <motion.div
-              key={view}
+              key={view === 'list' ? `list:${route.params.section}` : view}
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
@@ -65,7 +68,21 @@ export default function App() {
                 </div>
               )}
 
-              {view === 'discover' && <DiscoverView onPick={setDetailMedia} seedQuery={seedQuery} />}
+              {view === 'find' && <DiscoverView onPick={setDetailMedia} seedQuery={seedQuery} />}
+
+              {view === 'browse' && (
+                <BrowseView tab={route.params.tab} onPick={setDetailMedia} onNavigate={navigate} />
+              )}
+
+              {view === 'list' && (
+                <ListView
+                  tab={route.params.tab}
+                  section={route.params.section}
+                  filters={route.query}
+                  onPick={setDetailMedia}
+                  onNavigate={navigate}
+                />
+              )}
 
               {view === 'randomizer' && <RandomizerView />}
 
@@ -106,3 +123,8 @@ export default function App() {
     </ToastProvider>
   )
 }
+
+// TODO(task-8): delete this placeholder and import the real BrowseView.
+const BrowseView = () => <p className="text-ink-muted">Browse arrives in task 8.</p>
+// TODO(task-9): delete this placeholder and import the real ListView.
+const ListView = () => <p className="text-ink-muted">The list page arrives in task 9.</p>
