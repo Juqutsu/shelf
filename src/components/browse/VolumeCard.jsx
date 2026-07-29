@@ -18,7 +18,7 @@ export function VolumeCard({ media, rank, onPick }) {
   const shelved = hasEntry(media.id)
 
   return (
-    <button onClick={() => onPick(media)} className="group block text-left" aria-label={shelved ? `${title} — on your shelf` : title}>
+    <button onClick={() => onPick(media)} className="group block text-left" aria-label={shelved ? `${title}, on your shelf` : title}>
       <span className="relative block aspect-[2/3] overflow-hidden rounded-card shadow-vol ring-1 ring-rule/15 transition-shadow group-hover:shadow-vol-lift">
         <img
           src={media.coverImage?.large}

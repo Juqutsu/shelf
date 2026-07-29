@@ -28,7 +28,7 @@ export const supabase = isSupabaseConfigured()
   : null
 
 if (!isSupabaseConfigured()) {
-  console.warn('[supabase] VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY missing — running local-only')
+  console.warn('[supabase] VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY missing. Running local-only.')
 }
 
 if (import.meta.env.DEV && supabase) window.__supabase = supabase

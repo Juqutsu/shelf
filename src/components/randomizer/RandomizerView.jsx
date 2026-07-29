@@ -51,11 +51,11 @@ export function RandomizerView() {
           className="screentone tone-fade pointer-events-none absolute inset-x-0 top-0 -z-10 h-32"
         />
         <h1 className="fs-xwide text-[clamp(2rem,6vw,3.25rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.03em] text-ink">
-          What's next?
+          What&apos;s next?
         </h1>
         <span aria-hidden className="mx-auto mt-5 block h-[3px] w-20 bg-riso" />
         <p className="mt-4 text-sm text-ink-muted">
-          One title, picked at random from everything you've planned.
+          One title, picked at random from everything you&apos;ve planned.
         </p>
       </header>
 

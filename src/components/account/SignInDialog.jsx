@@ -89,8 +89,8 @@ export function SignInDialog({ open, onOpenChange }) {
               Keep your shelf
             </Dialog.Title>
             <Dialog.Description className="mt-3 text-sm leading-relaxed text-ink-muted">
-              Sign in and your shelf follows you to every device. Everything here stays yours —
-              nothing is shared.
+              Sign in and your shelf follows you to every device. Everything here stays yours.
+              Nothing is shared.
             </Dialog.Description>
 
             {!isConfigured ? (

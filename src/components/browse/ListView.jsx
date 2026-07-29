@@ -135,7 +135,7 @@ export function ListView({ tab, section: sectionKey, filters, onPick, onNavigate
           )}
           {status === 'errorMore' && (
             <button onClick={retry} className="text-sm font-semibold text-riso-text underline">
-              That page didn&apos;t load — try again
+              That page didn&apos;t load. Try again.
             </button>
           )}
           <span className="tabular text-[10px] uppercase tracking-[0.12em] text-ink-muted">

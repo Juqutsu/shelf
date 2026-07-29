@@ -150,7 +150,7 @@ export function CommandPalette({ open, onOpenChange, onOpenEntry, onView, onSear
                     onClick={(e) => {
                       e.stopPropagation()
                       updateProgress(entry.id, entry.progress + 1)
-                      toast(`${entry.title} — ${entry.progress + 1}`, 'success')
+                      toast(`${entry.title}: ${entry.progress + 1}`, 'success')
                     }}
                     onPointerDown={(e) => e.stopPropagation()}
                     className="fs-narrow hidden shrink-0 items-center gap-1 border border-rule/20 px-2 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-ink-muted transition hover:border-riso hover:text-riso-text disabled:opacity-30 group-data-[selected=true]:flex"

@@ -175,7 +175,7 @@ export function EntryModal({ entryId, onClose }) {
               <section>
                 <SectionHead
                   label="Your score"
-                  count={entry.score > 0 ? `${entry.score}/10` : '—'}
+                  count={entry.score > 0 ? `${entry.score}/10` : '--'}
                 />
                 {/* Scores print in the second ink. It appears here and in the
                     charts and nowhere else, which is what makes it read as

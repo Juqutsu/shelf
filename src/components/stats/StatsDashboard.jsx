@@ -54,7 +54,7 @@ export function StatsDashboard() {
       chaptersRead,
       episodesWatched,
       finishedUnits,
-      meanScore: scoreCount ? (scoreSum / scoreCount).toFixed(1) : '—',
+      meanScore: scoreCount ? (scoreSum / scoreCount).toFixed(1) : '--',
       scoreCount,
       total: entries.length,
     }
