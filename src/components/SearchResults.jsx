@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion'
+import { motion } from 'motion/react'
 import { Check, RotateCw } from 'lucide-react'
 import { deriveType, bestTitle } from '../lib/types.js'
 import { TypeBadge, ScoreBadge } from './ui/Badge.jsx'

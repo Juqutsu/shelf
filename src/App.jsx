@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'motion/react'
 import { ToastProvider } from './components/ui/Toast.jsx'
 import { Navbar } from './components/Navbar.jsx'
 import { CommandPalette } from './components/CommandPalette.jsx'
@@ -47,7 +47,11 @@ export default function App() {
 
   return (
     <ToastProvider>
-      <div className="relative flex min-h-screen flex-col">
+      {/* dvh, not vh: on mobile Safari 100vh is the viewport with the address
+          bar hidden, so the shell stands taller than the screen on load and the
+          page settles downward as the bar retracts. dvh tracks what is actually
+          visible. */}
+      <div className="relative flex min-h-[100dvh] flex-col">
         <Navbar view={view} onView={setView} onOpenCommand={() => setCmdOpen(true)} />
 
         <main className="mx-auto w-full max-w-[92rem] flex-1 px-4 pb-24 pt-6 sm:px-7 sm:pt-8">

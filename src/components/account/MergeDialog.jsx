@@ -1,5 +1,5 @@
 import * as Dialog from '@radix-ui/react-dialog'
-import { motion } from 'framer-motion'
+import { motion } from 'motion/react'
 import { Download } from 'lucide-react'
 import { SectionHead } from '../ui/SectionHead.jsx'
 

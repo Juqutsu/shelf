@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
+import { motion } from 'motion/react'
 
 /**
  * The riffle. Given a `reel` of entries ending on the winner, it flips through

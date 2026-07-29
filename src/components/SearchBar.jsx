@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'motion/react'
 import { Search, X } from 'lucide-react'
 import { useSearch } from '../hooks/useSearch.js'
 import { usePrefs } from '../context/PreferencesContext.jsx'

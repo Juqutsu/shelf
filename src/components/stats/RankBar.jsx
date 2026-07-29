@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion'
+import { motion } from 'motion/react'
 import { usePrefs } from '../../context/PreferencesContext.jsx'
 
 /**
@@ -56,7 +56,7 @@ export function RankBar({
               <motion.span
                 initial={{ width: 0 }}
                 animate={{ width: `${Math.max((d.value / full) * 100, 1.5)}%` }}
-                // Width is not a transform, so framer-motion's reduced-motion
+                // Width is not a transform, so Motion's reduced-motion
                 // handling leaves it alone — these bars would keep growing for
                 // someone who asked the app to stop moving. Hence the explicit
                 // check rather than relying on MotionConfig.

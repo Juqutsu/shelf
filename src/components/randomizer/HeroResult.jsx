@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion'
+import { motion } from 'motion/react'
 import { Dices, BookOpen } from 'lucide-react'
 import { useLibrary } from '../../context/LibraryContext.jsx'
 import { usePrefs } from '../../context/PreferencesContext.jsx'

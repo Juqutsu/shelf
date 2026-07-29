@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
-import { motion } from 'framer-motion'
+import { motion } from 'motion/react'
 import { X, Trash2 } from 'lucide-react'
 import { fetchDetail } from '../lib/anilist.js'
 import { deriveType, bestTitle, STATUS_ORDER, statusInk, statusLabel, unitNoun } from '../lib/types.js'

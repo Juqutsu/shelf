@@ -1,5 +1,5 @@
 import { forwardRef } from 'react'
-import { motion } from 'framer-motion'
+import { motion } from 'motion/react'
 import { Plus, Minus, Star } from 'lucide-react'
 import { useLibrary } from '../../context/LibraryContext.jsx'
 import { statusInk, statusLabel, unitNoun } from '../../lib/types.js'

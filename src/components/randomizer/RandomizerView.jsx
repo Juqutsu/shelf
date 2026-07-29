@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'motion/react'
 import { Dices } from 'lucide-react'
 import { useLibrary } from '../../context/LibraryContext.jsx'
 import { usePrefs } from '../../context/PreferencesContext.jsx'

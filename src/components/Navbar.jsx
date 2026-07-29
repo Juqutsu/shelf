@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion'
+import { motion } from 'motion/react'
 import { Library, Search, Compass, Dices, BarChart3, Moon, Sun } from 'lucide-react'
 import { useLibrary } from '../context/LibraryContext.jsx'
 import { usePrefs } from '../context/PreferencesContext.jsx'

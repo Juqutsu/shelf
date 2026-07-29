@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { motion } from 'framer-motion'
+import { motion } from 'motion/react'
 import { STATUS_ORDER, statusInk } from '../../lib/types.js'
 
 // The shelf mixes read and watched media, so these tabs use combined labels.

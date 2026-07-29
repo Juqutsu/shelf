@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { MotionConfig } from 'framer-motion'
+import { MotionConfig } from 'motion/react'
 import { defaultPrefs, loadPrefs, savePrefs } from '../lib/prefs.js'
 
 // ---------------------------------------------------------------------------
@@ -46,7 +46,7 @@ export function PreferencesProvider({ children }) {
   }, [resolvedTheme])
 
   // The reduced-motion CSS in index.css keys off the OS query. MotionConfig
-  // below only governs framer-motion, so without this attribute the app's own
+  // below only governs Motion, so without this attribute the app's own
   // "always" setting would leave every CSS transition running.
   useEffect(() => {
     document.documentElement.dataset.reduceMotion = prefs.reduceMotion
@@ -69,7 +69,7 @@ export function PreferencesProvider({ children }) {
    * Whether motion should be suppressed right now — the app's own setting or
    * the OS asking for it.
    *
-   * MotionConfig below stops framer-motion from *moving* things, but it keeps
+   * MotionConfig below stops Motion from *moving* things, but it keeps
    * animating opacity, because a fade cannot trigger vestibular symptoms. That
    * is the right default for a fade-in; it is the wrong answer for a sequential
    * exit-then-enter, which is two flashes with nothing moving to explain them.

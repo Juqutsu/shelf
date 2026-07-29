@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { AnimatePresence } from 'framer-motion'
+import { AnimatePresence } from 'motion/react'
 import { useLibrary } from '../../context/LibraryContext.jsx'
 import { usePrefs } from '../../context/PreferencesContext.jsx'
 import { STATUS_ORDER } from '../../lib/types.js'

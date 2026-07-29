@@ -1,5 +1,5 @@
 import { forwardRef } from 'react'
-import { motion } from 'framer-motion'
+import { motion } from 'motion/react'
 import { Plus, Minus } from 'lucide-react'
 import { useLibrary } from '../../context/LibraryContext.jsx'
 import { usePrefs } from '../../context/PreferencesContext.jsx'

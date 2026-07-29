@@ -5,7 +5,7 @@ import {
   useReducedMotion,
   useSpring,
   useTransform,
-} from 'framer-motion'
+} from 'motion/react'
 import { cn } from '../../lib/cn.js'
 
 // Springs are deliberately soft and slightly under-damped: a book turned in the
@@ -18,7 +18,7 @@ const SPRING_FAST = { stiffness: 320, damping: 30, mass: 0.4 }
  * A card that tilts toward the pointer in 3D, with a specular sheen sweeping
  * across it — the way light travels over a glossy printed cover as you turn it.
  *
- * Built on framer-motion rather than a drop-in tilt library because the sheen
+ * Built on Motion rather than a drop-in tilt library because the sheen
  * has to be driven by the *same* springs as the rotation. Off-the-shelf tilt
  * components animate the transform on their own timeline, so the highlight
  * visibly lags behind the surface it is supposed to be reflecting off.

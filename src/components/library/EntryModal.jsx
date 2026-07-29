@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
-import { motion } from 'framer-motion'
+import { motion } from 'motion/react'
 import { X, Plus, Minus, Trash2 } from 'lucide-react'
 import { useLibrary } from '../../context/LibraryContext.jsx'
 import { statusInk, unitNoun } from '../../lib/types.js'
