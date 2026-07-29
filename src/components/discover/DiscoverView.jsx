@@ -20,7 +20,6 @@ export function DiscoverView({ onPick, seedQuery }) {
     <div className="mx-auto max-w-5xl">
       <PageHead
         className="pb-9"
-        kicker="AniList · manga · manhwa · manhua · anime"
         title={
           <>
             What are you

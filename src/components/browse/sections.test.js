@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { SECTIONS, sectionDates, findSection } from './sections.js'
+import { SECTIONS, sectionDates, findSection, sortLabel } from './sections.js'
 
 const on = (year, month, day) => new Date(year, month, day)
 
@@ -59,6 +59,20 @@ describe('section arguments', () => {
     expect(findSection('anime', 'trending').sort).toBe('TRENDING_DESC')
     expect(findSection('anime', 'top').sort).toBe('SCORE_DESC')
     expect(findSection('manga', 'popular').sort).toBe('POPULARITY_DESC')
+  })
+})
+
+describe('sortLabel', () => {
+  it('names every sort the registry actually uses', () => {
+    for (const tab of ['anime', 'manga']) {
+      for (const s of SECTIONS[tab]) expect(sortLabel(s.sort)).toMatch(/^[a-z ]+$/)
+    }
+  })
+
+  it('never leaks an enum underscore into copy', () => {
+    // The list page prints this to the reader. The old derivation was a bare
+    // replace('_DESC', ''), which would have shipped "start_date" verbatim.
+    expect(sortLabel('START_DATE_DESC')).toBe('start date')
   })
 })
 

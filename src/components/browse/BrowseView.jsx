@@ -23,7 +23,6 @@ export function BrowseView({ tab, onPick, onNavigate }) {
     <div className="mx-auto max-w-[92rem]">
       <PageHead
         className="pb-2"
-        kicker="AniList · the whole catalogue"
         title={
           <>
             What everyone&apos;s
@@ -49,7 +48,7 @@ export function BrowseView({ tab, onPick, onNavigate }) {
           </button>
         ))}
         <span className="tabular ml-auto text-[10px] uppercase tracking-[0.12em] text-ink-muted">
-          {tab === 'anime' ? seasonLabel(currentSeason()) : 'manga · manhwa · manhua'}
+          {tab === 'anime' ? seasonLabel(currentSeason()) : 'Manga, manhwa and manhua'}
         </span>
       </div>
 

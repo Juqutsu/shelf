@@ -36,10 +36,7 @@ export function ListFilters({ tab, filters, onChange }) {
       <Select label="Format" value={filters.format} options={FORMATS[tab]} onChange={set('format')} />
       <Select label="Status" value={filters.status} options={STATUSES} onChange={set('status')} />
       {any && (
-        <button
-          onClick={() => onChange({})}
-          className="eyebrow ml-auto hover:text-ink"
-        >
+        <button onClick={() => onChange({})} className="eyebrow-action ml-auto">
           Clear filters
         </button>
       )}

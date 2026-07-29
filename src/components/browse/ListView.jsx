@@ -1,4 +1,4 @@
-import { findSection } from './sections.js'
+import { findSection, sortLabel } from './sections.js'
 import { useMediaList } from './useMediaList.js'
 import { ListFilters } from './ListFilters.jsx'
 import { VolumeCard } from './VolumeCard.jsx'
@@ -36,6 +36,11 @@ export function ListView({ tab, section: sectionKey, filters, onPick, onNavigate
   const setFilters = (next) =>
     onNavigate({ name: 'list', params: { tab, section: sectionKey }, query: next })
 
+  // The count arrives with the first page, so until then the kicker states the
+  // sort on its own rather than printing a zero and correcting itself.
+  const sorted = `sorted by ${sortLabel(section.sort)}`
+  const kicker = total ? `${total} titles, ${sorted}` : sorted
+
   return (
     <div className="mx-auto max-w-[92rem]">
       <PageHead
@@ -48,7 +53,7 @@ export function ListView({ tab, section: sectionKey, filters, onPick, onNavigate
             ← Browse
           </button>
         }
-        kicker={`${tab} · sorted by ${section.sort.replace('_DESC', '').toLowerCase()}`}
+        kicker={kicker}
         title={section.label}
       />
 

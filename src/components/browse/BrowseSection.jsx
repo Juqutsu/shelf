@@ -17,10 +17,7 @@ export function BrowseSection({ section, media, loading, onPick, onViewAll }) {
       <SectionHead
         label={section.label}
         action={
-          <button
-            onClick={onViewAll}
-            className="eyebrow shrink-0 text-riso-text hover:underline"
-          >
+          <button onClick={onViewAll} className="eyebrow-action shrink-0">
             View all →
           </button>
         }

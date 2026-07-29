@@ -78,7 +78,7 @@ export function SettingsView() {
     <div className="mx-auto max-w-3xl">
       <PageHead
         className="pb-8"
-        kicker="Preferences · this device only"
+        kicker="Preferences"
         title="Settings"
         subtitle="These stay on this device. Your shelf syncs to your account; how it looks does not."
       />

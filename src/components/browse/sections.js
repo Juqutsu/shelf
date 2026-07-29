@@ -69,6 +69,24 @@ export const SECTIONS = {
   ],
 }
 
+/**
+ * The sort, in words a reader owns rather than an enum they do not.
+ *
+ * The list page used to derive this with `sort.replace('_DESC', '')`, which
+ * happens to read cleanly for the three sorts in use and would leak an
+ * underscore the moment a fourth arrived. Naming them is cheaper than
+ * remembering that.
+ */
+const SORT_LABEL = {
+  TRENDING_DESC: 'trending',
+  POPULARITY_DESC: 'popularity',
+  SCORE_DESC: 'score',
+}
+
+export function sortLabel(sort) {
+  return SORT_LABEL[sort] ?? sort.replace(/_DESC$/, '').toLowerCase().replace(/_/g, ' ')
+}
+
 export function findSection(tab, key) {
   return SECTIONS[tab]?.find((s) => s.key === key) ?? null
 }

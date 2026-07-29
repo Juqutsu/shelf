@@ -362,7 +362,8 @@
 
   /* An eyebrow label: small, narrow, letterspaced, always paired with a rule.
      Used to head every section so structure is legible without boxes. */
-  .eyebrow {
+  .eyebrow,
+  .eyebrow-action {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
@@ -372,6 +373,30 @@
     letter-spacing: 0.18em;
     text-transform: uppercase;
     color: rgb(var(--ink-muted));
+  }
+
+  /* The same label, doing something. Three buttons were wearing .eyebrow, which
+     made them look exactly like the headings around them — an affordance that
+     only appears on hover is not an affordance, and it is invisible on touch.
+
+     So the underline stands by default and hover thickens it rather than
+     shifting the colour: at 10px a colour change is close to unreadable, a rule
+     going from hairline to solid is not. Focus and reduced motion are already
+     handled globally, so this adds neither. */
+  .eyebrow-action {
+    color: rgb(var(--riso-text));
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: rgb(var(--riso-text) / 0.35);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 120ms ease;
+  }
+  .eyebrow-action:hover {
+    text-decoration-color: rgb(var(--riso-text));
+  }
+  /* Instant on purpose: a press is feedback, not an animation. */
+  .eyebrow-action:active {
+    transform: translateY(1px);
   }
 
   .no-spin::-webkit-outer-spin-button,
