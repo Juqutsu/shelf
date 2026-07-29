@@ -4,14 +4,16 @@ import { ListFilters } from './ListFilters.jsx'
 import { VolumeCard } from './VolumeCard.jsx'
 import { Skeleton } from '../ui/Skeleton.jsx'
 import { PageHead } from '../ui/PageHead.jsx'
-import { bestTitle, deriveType, TYPES } from '../../lib/types.js'
+import { RankedList } from '../ui/RankedList.jsx'
 
 /**
  * One section, all of it. Every section reaches this page; they differ only in
  * sort and a few fixed arguments, both of which the registry already holds.
  *
- * Top 100 is the one that lays out differently: a hundred covers is a hundred
- * images and no hierarchy, so `listLayout: 'rank'` sets it as type instead.
+ * The ordered sections lay out differently: a hundred covers is a hundred
+ * images and no hierarchy, so `display: 'rank'` sets them as type instead. The
+ * page reads the same field the overview does, so a section cannot be a list in
+ * one place and a wall in the other.
  */
 export function ListView({ tab, section: sectionKey, filters, onPick, onNavigate }) {
   const section = findSection(tab, sectionKey)
@@ -52,13 +54,18 @@ export function ListView({ tab, section: sectionKey, filters, onPick, onNavigate
 
       <ListFilters tab={tab} filters={filters} onChange={setFilters} />
 
-      {status === 'loading' && (
-        <div className="mt-6 grid grid-cols-3 gap-4 sm:grid-cols-6">
-          {Array.from({ length: 18 }, (_, i) => (
-            <Skeleton key={i} className="aspect-[2/3] w-full rounded-card" />
-          ))}
-        </div>
-      )}
+      {/* The skeleton has to be the shape of what is coming, so it branches on
+          the same field the result does. */}
+      {status === 'loading' &&
+        (section.display === 'rank' ? (
+          <RankedList className="mt-6" columns={2} loading={12} />
+        ) : (
+          <div className="mt-6 grid grid-cols-3 gap-4 sm:grid-cols-6">
+            {Array.from({ length: 18 }, (_, i) => (
+              <Skeleton key={i} className="aspect-[2/3] w-full rounded-card" />
+            ))}
+          </div>
+        ))}
 
       {status === 'error' && (
         <p className="py-16 text-sm text-ink-muted">
@@ -79,43 +86,12 @@ export function ListView({ tab, section: sectionKey, filters, onPick, onNavigate
       )}
 
       {media.length > 0 &&
-        (section.listLayout === 'rank' ? (
-          <ol className="mt-6">
-            {media.map((item, i) => (
-              <li key={item.id} className="border-b border-rule/10">
-                <button
-                  onClick={() => onPick(item)}
-                  className="flex w-full items-center gap-3 py-2.5 text-left transition-colors hover:bg-rule/[0.04]"
-                >
-                  <span className="tabular w-8 shrink-0 text-base font-bold text-riso-text">
-                    {i + 1}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold text-ink">
-                      {bestTitle(item.title)}
-                    </span>
-                    <span className="block text-[11px] text-ink-muted">
-                      {TYPES[deriveType(item)].label}
-                    </span>
-                  </span>
-                  {item.averageScore != null && (
-                    <span className="tabular shrink-0 text-xs font-bold text-blue">
-                      {item.averageScore}
-                    </span>
-                  )}
-                </button>
-              </li>
-            ))}
-          </ol>
+        (section.display === 'rank' ? (
+          <RankedList className="mt-6" media={media} columns={2} onPick={onPick} />
         ) : (
           <div className="mt-6 grid grid-cols-3 gap-4 sm:grid-cols-6">
-            {media.map((item, i) => (
-              <VolumeCard
-                key={item.id}
-                media={item}
-                rank={section.ranked ? i + 1 : undefined}
-                onPick={onPick}
-              />
+            {media.map((item) => (
+              <VolumeCard key={item.id} media={item} onPick={onPick} />
             ))}
           </div>
         ))}

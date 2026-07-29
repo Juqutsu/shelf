@@ -9,17 +9,18 @@ describe('SECTIONS', () => {
     expect(SECTIONS.manga).toHaveLength(5)
   })
 
-  it('marks exactly trending and top as ranked, on both tabs', () => {
+  it('lays out exactly trending and top as a rank, on both tabs', () => {
     for (const tab of ['anime', 'manga']) {
-      const ranked = SECTIONS[tab].filter((s) => s.ranked).map((s) => s.key)
+      const ranked = SECTIONS[tab].filter((s) => s.display === 'rank').map((s) => s.key)
       expect(ranked).toEqual(['trending', 'top'])
     }
   })
 
-  it('gives only top the rank layout on the list page', () => {
+  it('gives every section a display it knows how to render', () => {
+    // The overview and the list page both switch on this one field, so an
+    // unrecognised value would silently fall through to a cover grid.
     for (const tab of ['anime', 'manga']) {
-      const rankLayout = SECTIONS[tab].filter((s) => s.listLayout === 'rank').map((s) => s.key)
-      expect(rankLayout).toEqual(['top'])
+      for (const s of SECTIONS[tab]) expect(['grid', 'rank']).toContain(s.display)
     }
   })
 

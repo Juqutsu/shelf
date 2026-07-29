@@ -1,11 +1,15 @@
 import { SectionHead } from '../ui/SectionHead.jsx'
 import { Skeleton } from '../ui/Skeleton.jsx'
+import { RankedList } from '../ui/RankedList.jsx'
 import { VolumeCard } from './VolumeCard.jsx'
 
 /**
- * One section: a head, a row of six, and a way in. The rank is passed down only
- * when the section is ranked — VolumeCard prints the obi on exactly that
- * condition, so the flag lives in the registry and nowhere else.
+ * One section: a head, its content, and a way in. Whether the content is a row
+ * of covers or an ordered list is the registry's call, not this component's —
+ * it reads `display` and nothing else.
+ *
+ * Two of the five sections on each tab are ordered, so the page alternates
+ * instead of printing the same wall of covers five times.
  */
 export function BrowseSection({ section, media, loading, onPick, onViewAll }) {
   return (
@@ -22,7 +26,15 @@ export function BrowseSection({ section, media, loading, onPick, onViewAll }) {
         }
       />
 
-      {loading ? (
+      {section.display === 'rank' ? (
+        <RankedList
+          className="mt-2"
+          media={media}
+          loading={loading ? 6 : 0}
+          columns={2}
+          onPick={onPick}
+        />
+      ) : loading ? (
         <div className="mt-3 grid grid-cols-3 gap-4 sm:grid-cols-6">
           {Array.from({ length: 6 }, (_, i) => (
             <Skeleton key={i} className="aspect-[2/3] w-full rounded-card" />
@@ -30,13 +42,8 @@ export function BrowseSection({ section, media, loading, onPick, onViewAll }) {
         </div>
       ) : (
         <div className="mt-3 grid grid-cols-3 gap-4 sm:grid-cols-6">
-          {media.map((item, i) => (
-            <VolumeCard
-              key={item.id}
-              media={item}
-              rank={section.ranked ? i + 1 : undefined}
-              onPick={onPick}
-            />
+          {media.map((item) => (
+            <VolumeCard key={item.id} media={item} onPick={onPick} />
           ))}
         </div>
       )}

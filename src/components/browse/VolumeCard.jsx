@@ -2,17 +2,17 @@ import { bestTitle } from '../../lib/types.js'
 import { useLibrary } from '../../context/LibraryContext.jsx'
 
 /**
- * One volume on a shelf of them. Two marks sit on the cover and nothing else
- * does:
+ * One volume on a shelf of them. One mark sits on the cover and nothing else
+ * does: the bookmark — federal blue, top right, on anything already shelved.
+ * It is the one thing on this page AniList cannot print, so it gets the second
+ * ink.
  *
- *   • the obi — a printed band across the foot carrying the rank and the
- *     format. It prints only where a rank is information, which is trending
- *     and top 100. A set is not a sequence and does not get numbered.
- *   • the bookmark — federal blue, top right, on anything already shelved.
- *     It is the one thing on this page AniList cannot print, so it gets the
- *     second ink.
+ * There used to be a second mark, an obi across the foot carrying the rank.
+ * It was the compromise between "this section is ordered" and "show me the
+ * covers", and it is gone because the registry no longer needs the compromise:
+ * an ordered section is now set as type and never printed as covers at all.
  */
-export function VolumeCard({ media, rank, onPick }) {
+export function VolumeCard({ media, onPick }) {
   const { hasEntry } = useLibrary()
   const title = bestTitle(media.title)
   const shelved = hasEntry(media.id)
@@ -35,18 +35,6 @@ export function VolumeCard({ media, rank, onPick }) {
           />
         )}
 
-        {typeof rank === 'number' && (
-          <span aria-hidden className="absolute inset-x-0 bottom-0 flex h-[22px] items-center justify-between bg-riso px-1.5 text-riso-ink">
-            <span className="tabular text-[11px] font-bold">
-              {String(rank).padStart(2, '0')}
-            </span>
-            {media.format && (
-              <span className="tabular text-[8.5px] tracking-[0.12em] opacity-80">
-                {media.format}
-              </span>
-            )}
-          </span>
-        )}
       </span>
 
       <span className="mt-1.5 line-clamp-2 block text-xs font-semibold leading-snug text-ink">

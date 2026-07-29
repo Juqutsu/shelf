@@ -3,9 +3,14 @@
 // the list page are generated from this file, so a section is added by adding a
 // row here – never by editing a query.
 //
-// `ranked` prints the obi with the rank on it, and is true only where the
-// number is information: trending and top 100. The other six are sets, and
-// numbering a set is decoration.
+// `display` says how a section is laid out, and it means the same thing on the
+// overview and on the list page. 'rank' sets the section as type, because the
+// order is the information: trending and top 100. 'grid' prints covers, because
+// the other six are sets, and numbering a set is decoration.
+//
+// This replaces a pair of flags — `ranked` and `listLayout` — that could
+// disagree with each other, and did: trending declared its rank informative and
+// then rendered as an unordered wall of covers on both pages.
 // ---------------------------------------------------------------------------
 
 import { currentSeason, nextSeason } from '../discover/season.js'
@@ -26,14 +31,12 @@ const section = (key, label, sort, args, extra = {}) => ({
   key,
   label,
   sort,
-  ranked: false,
-  listLayout: 'grid',
+  display: 'grid',
   args,
   ...extra,
 })
 
-const RANKED = { ranked: true }
-const RANKED_LIST = { ranked: true, listLayout: 'rank' }
+const RANKED = { display: 'rank' }
 
 export const SECTIONS = {
   anime: [
@@ -49,7 +52,7 @@ export const SECTIONS = {
       seasonYear: d.nextYear,
     })),
     section('popular', 'All time popular', 'POPULARITY_DESC', () => ({ type: 'ANIME' })),
-    section('top', 'Top 100 anime', 'SCORE_DESC', () => ({ type: 'ANIME' }), RANKED_LIST),
+    section('top', 'Top 100 anime', 'SCORE_DESC', () => ({ type: 'ANIME' }), RANKED),
   ],
   manga: [
     section('trending', 'Trending now', 'TRENDING_DESC', () => ({ type: 'MANGA' }), RANKED),
@@ -62,7 +65,7 @@ export const SECTIONS = {
       countryOfOrigin: 'CN',
     })),
     section('popular', 'All time popular', 'POPULARITY_DESC', () => ({ type: 'MANGA' })),
-    section('top', 'Top 100 manga', 'SCORE_DESC', () => ({ type: 'MANGA' }), RANKED_LIST),
+    section('top', 'Top 100 manga', 'SCORE_DESC', () => ({ type: 'MANGA' }), RANKED),
   ],
 }
 
