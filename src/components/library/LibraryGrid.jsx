@@ -109,29 +109,33 @@ export function LibraryGrid({ onOpenEntry, onGoSearch }) {
         onView={setView}
       />
 
-      {visible.length === 0 ? (
-        <EmptyState variant="filter" />
-      ) : view === 'grid' ? (
-        // Wide row gaps: each volume carries a shelf label underneath, and the
-        // label needs to sit closer to its own cover than to the next row.
-        <div
-          className={`grid gap-x-3 gap-y-7 pt-1 sm:gap-x-4 ${DENSITY_COLS[prefs.density] ?? DENSITY_COLS.comfortable}`}
-        >
-          <AnimatePresence mode="popLayout">
-            {visible.map((entry) => (
-              <CoverCard key={entry.id} entry={entry} onOpen={onOpenEntry} />
-            ))}
-          </AnimatePresence>
-        </div>
-      ) : (
-        <div className="space-y-2 pt-1">
-          <AnimatePresence mode="popLayout">
-            {visible.map((entry) => (
-              <ListRow key={entry.id} entry={entry} onOpen={onOpenEntry} />
-            ))}
-          </AnimatePresence>
-        </div>
-      )}
+      {/* What the status tabs above actually switch. Labelled by whichever tab
+          is selected, so landing here announces which status is on show. */}
+      <div id="shelf-results" role="tabpanel" aria-labelledby={`status-tab-${status}`}>
+        {visible.length === 0 ? (
+          <EmptyState variant="filter" />
+        ) : view === 'grid' ? (
+          // Wide row gaps: each volume carries a shelf label underneath, and the
+          // label needs to sit closer to its own cover than to the next row.
+          <div
+            className={`grid gap-x-3 gap-y-7 pt-1 sm:gap-x-4 ${DENSITY_COLS[prefs.density] ?? DENSITY_COLS.comfortable}`}
+          >
+            <AnimatePresence mode="popLayout">
+              {visible.map((entry) => (
+                <CoverCard key={entry.id} entry={entry} onOpen={onOpenEntry} />
+              ))}
+            </AnimatePresence>
+          </div>
+        ) : (
+          <div className="space-y-2 pt-1">
+            <AnimatePresence mode="popLayout">
+              {visible.map((entry) => (
+                <ListRow key={entry.id} entry={entry} onOpen={onOpenEntry} />
+              ))}
+            </AnimatePresence>
+          </div>
+        )}
+      </div>
     </section>
   )
 }

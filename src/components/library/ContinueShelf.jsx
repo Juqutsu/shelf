@@ -106,10 +106,28 @@ function ContinueCard({ entry, onOpen, onBump }) {
   const atEnd = total ? entry.progress >= total : false
 
   return (
-    <div
-      onClick={() => onOpen(entry)}
-      className="plate group flex h-full cursor-pointer gap-3 p-2.5 transition-colors hover:border-rule/25"
-    >
+    <div className="plate group relative flex h-full gap-3 p-2.5 transition-colors hover:border-rule/25">
+      {/* The card opens the sheet, and it has to be a real button to do that:
+          as a div with onClick it was unreachable by keyboard, which made the
+          shelf's primary card the one thing on the page a keyboard could not
+          open.
+
+          It covers the card rather than wrapping it because +1 is also a
+          button, and a button inside a button is invalid HTML that browsers
+          silently unnest. The two sit side by side in the DOM instead, with +1
+          lifted above the overlay so it still takes its own clicks.
+
+          The focus ring turns inward. The app's global treatment sits 2px
+          outside the element, and this card lives in a carousel viewport with
+          overflow hidden that trims exactly that far — measured in the browser:
+          half the ring was cut on three sides. Drawn inside, it clears. */}
+      <button
+        type="button"
+        onClick={() => onOpen(entry)}
+        aria-label={`Open ${entry.title}`}
+        className="absolute inset-0 cursor-pointer focus-visible:[outline-offset:-2px]"
+      />
+
       {entry.coverImage ? (
         <img
           src={entry.coverImage}
@@ -137,13 +155,13 @@ function ContinueCard({ entry, onOpen, onBump }) {
                 <span className="text-[12px] font-normal text-ink-muted">/{total}</span>
               ) : null}
             </span>
+            {/* relative z-10 keeps this above the overlay. Without it the
+                overlay would swallow the click and +1 would open the sheet. */}
             <button
-              onClick={(e) => {
-                e.stopPropagation()
-                onBump()
-              }}
+              onClick={onBump}
               disabled={atEnd}
-              className="fs-narrow inline-flex shrink-0 items-center gap-1 border border-rule/25 px-2 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-ink transition hover:border-riso hover:text-riso-text disabled:opacity-30"
+              aria-label={`One more ${unitNoun(entry.type)} of ${entry.title}`}
+              className="fs-narrow relative z-10 inline-flex shrink-0 items-center gap-1 border border-rule/25 bg-paper-2 px-2 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-ink transition hover:border-riso hover:text-riso-text disabled:opacity-30"
             >
               <Plus className="h-3 w-3" strokeWidth={3} />1
             </button>
