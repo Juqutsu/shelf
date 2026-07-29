@@ -4,6 +4,7 @@ import { STATUS_ORDER, STATUSES, TYPES, TYPE_ORDER, statusInk } from '../../lib/
 import { StatTile } from './StatTile.jsx'
 import { RankBar } from './RankBar.jsx'
 import { SectionHead } from '../ui/SectionHead.jsx'
+import { PageHead } from '../ui/PageHead.jsx'
 import { EmptyState } from '../library/EmptyState.jsx'
 
 /**
@@ -66,12 +67,7 @@ export function StatsDashboard() {
 
   return (
     <div className="space-y-10">
-      <header className="relative pt-4">
-        <h1 className="fs-xwide text-[clamp(1.8rem,5vw,2.75rem)] font-extrabold uppercase leading-[0.95] tracking-[-0.03em] text-ink">
-          The record
-        </h1>
-        <span aria-hidden className="mt-4 block h-[3px] w-16 bg-riso" />
-      </header>
+      <PageHead title="The record" />
 
       <section className="grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-4">
         <StatTile label="On the shelf" value={String(stats.total).padStart(2, '0')} sub="titles" />

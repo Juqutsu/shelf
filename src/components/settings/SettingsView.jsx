@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext.jsx'
 import { useLibrary } from '../../context/LibraryContext.jsx'
 import { useToast } from '../ui/Toast.jsx'
 import { SectionHead } from '../ui/SectionHead.jsx'
+import { PageHead } from '../ui/PageHead.jsx'
 import { Segmented, BOOL_OPTIONS, SelectField } from './Segmented.jsx'
 import { SettingRow } from './SettingRow.jsx'
 import { DangerZone } from './DangerZone.jsx'
@@ -75,20 +76,12 @@ export function SettingsView() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <header className="relative pb-8 pt-8 sm:pt-12">
-        <span
-          aria-hidden
-          className="screentone tone-fade pointer-events-none absolute inset-x-0 top-0 -z-10 h-36"
-        />
-        <p className="eyebrow">Preferences · this device only</p>
-        <h1 className="fs-xwide mt-4 text-[clamp(2.1rem,6.5vw,3.4rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.035em] text-ink">
-          Settings
-        </h1>
-        <span aria-hidden className="mt-5 block h-[3px] w-20 bg-riso" />
-        <p className="mt-5 max-w-md text-sm leading-relaxed text-ink-muted">
-          These stay on this device. Your shelf syncs to your account; how it looks does not.
-        </p>
-      </header>
+      <PageHead
+        className="pb-8"
+        kicker="Preferences · this device only"
+        title="Settings"
+        subtitle="These stay on this device. Your shelf syncs to your account; how it looks does not."
+      />
 
       <section className="pb-4">
         <SectionHead label="Appearance" />

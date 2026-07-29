@@ -3,6 +3,7 @@ import { useDiscover } from './useDiscover.js'
 import { seasonLabel } from './season.js'
 import { TrendingRank } from './TrendingRank.jsx'
 import { SeasonGrid } from './SeasonGrid.jsx'
+import { PageHead } from '../ui/PageHead.jsx'
 
 /**
  * Discover. A quiet, typographic opening — the shelf's own covers are the loud
@@ -17,23 +18,18 @@ export function DiscoverView({ onPick, seedQuery }) {
 
   return (
     <div className="mx-auto max-w-5xl">
-      <header className="relative pb-9 pt-8 sm:pt-14">
-        <span
-          aria-hidden
-          className="screentone tone-fade pointer-events-none absolute inset-x-0 top-0 -z-10 h-44"
-        />
-        <p className="eyebrow">AniList · manga · manhwa · manhua · anime</p>
-        <h1 className="fs-xwide mt-4 text-[clamp(2.4rem,7.5vw,4.25rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.035em] text-ink">
-          What are you
-          <br />
-          starting?
-        </h1>
-        <span aria-hidden className="mt-6 block h-[3px] w-24 bg-riso" />
-        <p className="mt-5 max-w-md text-sm leading-relaxed text-ink-muted">
-          Search the catalogue, then put it on the shelf. Your progress, scores and notes stay on
-          this device.
-        </p>
-      </header>
+      <PageHead
+        className="pb-9"
+        kicker="AniList · manga · manhwa · manhua · anime"
+        title={
+          <>
+            What are you
+            <br />
+            starting?
+          </>
+        }
+        subtitle="Search the catalogue, then put it on the shelf. Your progress, scores and notes stay on this device."
+      />
 
       <SearchBar onPick={onPick} initialQuery={seedQuery} autoFocus />
 

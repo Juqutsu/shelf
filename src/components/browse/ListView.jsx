@@ -3,6 +3,7 @@ import { useMediaList } from './useMediaList.js'
 import { ListFilters } from './ListFilters.jsx'
 import { VolumeCard } from './VolumeCard.jsx'
 import { Skeleton } from '../ui/Skeleton.jsx'
+import { PageHead } from '../ui/PageHead.jsx'
 import { bestTitle, deriveType, TYPES } from '../../lib/types.js'
 
 /**
@@ -35,26 +36,19 @@ export function ListView({ tab, section: sectionKey, filters, onPick, onNavigate
 
   return (
     <div className="mx-auto max-w-[92rem]">
-      <button
-        onClick={() => onNavigate({ name: 'browse', params: { tab } })}
-        className="eyebrow mt-6 hover:text-riso-text"
-      >
-        ← Browse
-      </button>
-
-      <header className="relative pb-1 pt-3">
-        <span
-          aria-hidden
-          className="screentone tone-fade pointer-events-none absolute inset-x-0 top-0 -z-10 h-36"
-        />
-        <p className="eyebrow">
-          {tab} · sorted by {section.sort.replace('_DESC', '').toLowerCase()}
-        </p>
-        <h1 className="fs-xwide mt-3 text-[clamp(2rem,5vw,3.2rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.035em] text-ink">
-          {section.label}
-        </h1>
-        <span aria-hidden className="mt-5 block h-[3px] w-24 bg-riso" />
-      </header>
+      <PageHead
+        className="pb-1"
+        above={
+          <button
+            onClick={() => onNavigate({ name: 'browse', params: { tab } })}
+            className="eyebrow hover:text-riso-text"
+          >
+            ← Browse
+          </button>
+        }
+        kicker={`${tab} · sorted by ${section.sort.replace('_DESC', '').toLowerCase()}`}
+        title={section.label}
+      />
 
       <ListFilters tab={tab} filters={filters} onChange={setFilters} />
 

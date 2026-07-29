@@ -2,6 +2,7 @@ import { SECTIONS } from './sections.js'
 import { useBrowse } from './useBrowse.js'
 import { BrowseSection } from './BrowseSection.jsx'
 import { currentSeason, seasonLabel } from '../discover/season.js'
+import { PageHead } from '../ui/PageHead.jsx'
 
 const TABS = [
   { key: 'anime', label: 'Anime' },
@@ -20,19 +21,17 @@ export function BrowseView({ tab, onPick, onNavigate }) {
 
   return (
     <div className="mx-auto max-w-[92rem]">
-      <header className="relative pb-2 pt-8 sm:pt-12">
-        <span
-          aria-hidden
-          className="screentone tone-fade pointer-events-none absolute inset-x-0 top-0 -z-10 h-40"
-        />
-        <p className="eyebrow">AniList · the whole catalogue</p>
-        <h1 className="fs-xwide mt-4 text-[clamp(2.2rem,6vw,3.6rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.035em] text-ink">
-          What everyone&apos;s
-          <br />
-          on right now
-        </h1>
-        <span aria-hidden className="mt-5 block h-[3px] w-24 bg-riso" />
-      </header>
+      <PageHead
+        className="pb-2"
+        kicker="AniList · the whole catalogue"
+        title={
+          <>
+            What everyone&apos;s
+            <br />
+            on right now
+          </>
+        }
+      />
 
       <div className="mt-7 flex items-center gap-2 border-b border-rule/15 pb-3">
         {TABS.map(({ key, label }) => (

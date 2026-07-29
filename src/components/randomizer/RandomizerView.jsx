@@ -8,6 +8,7 @@ import { candidatePool, pickRandom, buildReel } from './pick.js'
 import { SlotMachine } from './SlotMachine.jsx'
 import { HeroResult } from './HeroResult.jsx'
 import { EmptyState } from '../library/EmptyState.jsx'
+import { PageHead } from '../ui/PageHead.jsx'
 
 /**
  * "Pick for me" — for the specific problem of owning forty planned titles and
@@ -45,19 +46,12 @@ export function RandomizerView() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <header className="relative pb-8 pt-6 text-center sm:pt-10">
-        <span
-          aria-hidden
-          className="screentone tone-fade pointer-events-none absolute inset-x-0 top-0 -z-10 h-32"
-        />
-        <h1 className="fs-xwide text-[clamp(2rem,6vw,3.25rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.03em] text-ink">
-          What&apos;s next?
-        </h1>
-        <span aria-hidden className="mx-auto mt-5 block h-[3px] w-20 bg-riso" />
-        <p className="mt-4 text-sm text-ink-muted">
-          One title, picked at random from everything you&apos;ve planned.
-        </p>
-      </header>
+      <PageHead
+        className="pb-8"
+        align="center"
+        title="What&apos;s next?"
+        subtitle="One title, picked at random from everything you&apos;ve planned."
+      />
 
       {totalPlan === 0 ? (
         <EmptyState variant="plan" />
