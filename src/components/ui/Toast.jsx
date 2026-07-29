@@ -27,7 +27,7 @@ export function ToastProvider({ children }) {
         duration={2600}
         icons={{
           success: <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--st-COMPLETED)]" />,
-          error: <AlertCircle className="h-4 w-4 shrink-0 text-riso" />,
+          error: <AlertCircle className="h-4 w-4 shrink-0 text-riso-text" />,
           info: <Info className="h-4 w-4 shrink-0 text-blue" />,
         }}
         toastOptions={{

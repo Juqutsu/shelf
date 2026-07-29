@@ -27,7 +27,7 @@ export function TrendingRank({ strand, onPick }) {
       {strand.status === 'error' && (
         <p className="py-6 text-sm text-ink-muted">
           Trending didn&apos;t load.{' '}
-          <button onClick={strand.retry} className="font-semibold text-riso underline">
+          <button onClick={strand.retry} className="font-semibold text-riso-text underline">
             Try again
           </button>
         </p>
@@ -43,7 +43,7 @@ export function TrendingRank({ strand, onPick }) {
                   onClick={() => onPick(media)}
                   className="flex w-full items-center gap-3 py-2.5 text-left transition-colors hover:bg-rule/[0.04]"
                 >
-                  <span className="tabular w-6 shrink-0 text-base font-bold text-riso">
+                  <span className="tabular w-6 shrink-0 text-base font-bold text-riso-text">
                     {i + 1}
                   </span>
                   <span className="min-w-0 flex-1">

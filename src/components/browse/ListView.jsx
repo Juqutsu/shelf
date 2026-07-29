@@ -22,7 +22,7 @@ export function ListView({ tab, section: sectionKey, filters, onPick, onNavigate
         No such section.{' '}
         <button
           onClick={() => onNavigate({ name: 'browse', params: { tab } })}
-          className="font-semibold text-riso underline"
+          className="font-semibold text-riso-text underline"
         >
           Back to Browse
         </button>
@@ -37,7 +37,7 @@ export function ListView({ tab, section: sectionKey, filters, onPick, onNavigate
     <div className="mx-auto max-w-[92rem]">
       <button
         onClick={() => onNavigate({ name: 'browse', params: { tab } })}
-        className="eyebrow mt-6 hover:text-riso"
+        className="eyebrow mt-6 hover:text-riso-text"
       >
         ← Browse
       </button>
@@ -69,7 +69,7 @@ export function ListView({ tab, section: sectionKey, filters, onPick, onNavigate
       {status === 'error' && (
         <p className="py-16 text-sm text-ink-muted">
           That didn&apos;t load.{' '}
-          <button onClick={retry} className="font-semibold text-riso underline">
+          <button onClick={retry} className="font-semibold text-riso-text underline">
             Try again
           </button>
         </p>
@@ -78,7 +78,7 @@ export function ListView({ tab, section: sectionKey, filters, onPick, onNavigate
       {media.length === 0 && status === 'ready' && (
         <p className="py-16 text-sm text-ink-muted">
           Nothing matches these filters.{' '}
-          <button onClick={() => setFilters({})} className="font-semibold text-riso underline">
+          <button onClick={() => setFilters({})} className="font-semibold text-riso-text underline">
             Clear them
           </button>
         </p>
@@ -93,7 +93,7 @@ export function ListView({ tab, section: sectionKey, filters, onPick, onNavigate
                   onClick={() => onPick(item)}
                   className="flex w-full items-center gap-3 py-2.5 text-left transition-colors hover:bg-rule/[0.04]"
                 >
-                  <span className="tabular w-8 shrink-0 text-base font-bold text-riso">
+                  <span className="tabular w-8 shrink-0 text-base font-bold text-riso-text">
                     {i + 1}
                   </span>
                   <span className="min-w-0 flex-1">
@@ -134,7 +134,7 @@ export function ListView({ tab, section: sectionKey, filters, onPick, onNavigate
             </button>
           )}
           {status === 'errorMore' && (
-            <button onClick={retry} className="text-sm font-semibold text-riso underline">
+            <button onClick={retry} className="text-sm font-semibold text-riso-text underline">
               That page didn&apos;t load — try again
             </button>
           )}

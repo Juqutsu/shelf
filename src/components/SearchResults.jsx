@@ -17,7 +17,7 @@ export function SearchResults({ results, loading, error, onRetry, onPick }) {
   if (error) {
     return (
       <div className="p-7 text-center">
-        <p className="text-sm font-semibold text-riso">{error}</p>
+        <p className="text-sm font-semibold text-riso-text">{error}</p>
         <button onClick={onRetry} className="btn-plain mx-auto mt-4 text-sm">
           <RotateCw className="h-4 w-4" /> Try again
         </button>

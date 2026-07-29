@@ -34,6 +34,9 @@ export default {
           DEFAULT: 'rgb(var(--riso) / <alpha-value>)',
           deep: 'rgb(var(--riso-deep) / <alpha-value>)',
           ink: 'rgb(var(--riso-ink) / <alpha-value>)', // text printed on riso
+          // riso set AS text. Use text-riso-text, never text-riso: the brand
+          // pink does not clear AA on light stock. See the note in index.css.
+          text: 'rgb(var(--riso-text) / <alpha-value>)',
         },
         blue: {
           DEFAULT: 'rgb(var(--blue) / <alpha-value>)',

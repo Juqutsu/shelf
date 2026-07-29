@@ -57,7 +57,7 @@ export function BrowseView({ tab, onPick, onNavigate }) {
       {status === 'error' ? (
         <p className="py-14 text-sm text-ink-muted">
           The catalogue didn&apos;t load.{' '}
-          <button onClick={retry} className="font-semibold text-riso underline">
+          <button onClick={retry} className="font-semibold text-riso-text underline">
             Try again
           </button>
         </p>

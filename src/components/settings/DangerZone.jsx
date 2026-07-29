@@ -11,7 +11,7 @@ const CONFIRM_WORD = 'CLEAR'
 
 const DANGER =
   'fs-narrow inline-flex items-center gap-2 border border-riso px-3 py-2 text-[12px] ' +
-  'font-bold uppercase tracking-[0.08em] text-riso transition hover:bg-riso hover:text-riso-ink'
+  'font-bold uppercase tracking-[0.08em] text-riso-text transition hover:bg-riso hover:text-riso-ink'
 
 /**
  * The two irreversible actions, kept apart from everything else and behind
@@ -93,7 +93,7 @@ export function DangerZone() {
               It cannot be undone. Export a backup first if you might want them back.
             </p>
             {pendingCount > 0 && (
-              <p className="mt-3 text-riso">
+              <p className="mt-3 text-riso-text">
                 {pendingCount} change{pendingCount === 1 ? '' : 's'} {pendingCount === 1 ? 'has' : 'have'} not
                 been uploaded yet and will be discarded.
               </p>
@@ -127,7 +127,7 @@ export function DangerZone() {
                 : 'Local data is cleared. You are not signed in, so this cannot be undone.'}
             </p>
             {pendingCount > 0 && (
-              <p className="mt-3 text-riso">
+              <p className="mt-3 text-riso-text">
                 {pendingCount} change{pendingCount === 1 ? '' : 's'} {pendingCount === 1 ? 'has' : 'have'} not
                 been uploaded yet and will be lost.
               </p>

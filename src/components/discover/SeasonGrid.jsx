@@ -29,7 +29,7 @@ export function SeasonGrid({ strand, label, onPick }) {
       {strand.status === 'error' && (
         <p className="py-6 text-sm text-ink-muted">
           The season didn&apos;t load.{' '}
-          <button onClick={strand.retry} className="font-semibold text-riso underline">
+          <button onClick={strand.retry} className="font-semibold text-riso-text underline">
             Try again
           </button>
         </p>

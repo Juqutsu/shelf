@@ -96,7 +96,7 @@ export function CommandPalette({ open, onOpenChange, onOpenEntry, onView, onSear
           {query && (
             <button
               onClick={run(() => onSearchExternal(query))}
-              className="mt-3 block w-full text-riso underline underline-offset-4"
+              className="mt-3 block w-full text-riso-text underline underline-offset-4"
             >
               Search AniList for “{query}” instead
             </button>
@@ -153,7 +153,7 @@ export function CommandPalette({ open, onOpenChange, onOpenEntry, onView, onSear
                       toast(`${entry.title} — ${entry.progress + 1}`, 'success')
                     }}
                     onPointerDown={(e) => e.stopPropagation()}
-                    className="fs-narrow hidden shrink-0 items-center gap-1 border border-rule/20 px-2 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-ink-muted transition hover:border-riso hover:text-riso disabled:opacity-30 group-data-[selected=true]:flex"
+                    className="fs-narrow hidden shrink-0 items-center gap-1 border border-rule/20 px-2 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-ink-muted transition hover:border-riso hover:text-riso-text disabled:opacity-30 group-data-[selected=true]:flex"
                   >
                     <Plus className="h-3 w-3" strokeWidth={3} />1
                   </button>

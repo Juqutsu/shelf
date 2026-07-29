@@ -19,7 +19,7 @@ export function SyncStamp() {
   const { syncState, lastSyncedAt, pendingCount, syncNow } = useLibrary()
 
   if (!user) {
-    if (status === 'expired') return <Stamp className="text-riso">SESSION EXPIRED</Stamp>
+    if (status === 'expired') return <Stamp className="text-riso-text">SESSION EXPIRED</Stamp>
     return null
   }
 
@@ -32,7 +32,7 @@ export function SyncStamp() {
   if (syncState === 'error') {
     return (
       <Stamp>
-        <button onClick={syncNow} className="text-riso underline underline-offset-2">
+        <button onClick={syncNow} className="text-riso-text underline underline-offset-2">
           SYNC FAILED
         </button>
       </Stamp>

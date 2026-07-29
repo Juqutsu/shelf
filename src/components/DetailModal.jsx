@@ -218,7 +218,7 @@ export function DetailModal({ media, onClose }) {
                       removeEntry(media.id)
                       toast('Taken off the shelf', 'info')
                     }}
-                    className="btn-plain text-sm text-riso hover:border-riso"
+                    className="btn-plain text-sm text-riso-text hover:border-riso"
                   >
                     <Trash2 className="h-4 w-4" /> Take off the shelf
                   </button>

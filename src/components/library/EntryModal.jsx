@@ -219,7 +219,7 @@ export function EntryModal({ entryId, onClose }) {
                     toast('Taken off the shelf', 'info')
                     onClose()
                   }}
-                  className="btn-plain text-sm text-riso hover:border-riso"
+                  className="btn-plain text-sm text-riso-text hover:border-riso"
                 >
                   <Trash2 className="h-4 w-4" /> Take off the shelf
                 </button>
